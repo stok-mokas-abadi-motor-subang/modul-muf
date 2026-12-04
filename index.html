@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Modul MUF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#eef0f1;
+    --surface:#ffffff;
+    --surface-2:#f6f7f8;
+    --ink:#16181d;
+    --muted:#5b636e;
+    --faint:#8a929c;
+    --border:#dde1e5;
+    --accent:#e85d0c;
+    --accent-ink:#c24e08;
+    --accent-soft:#fdeee3;
+    --band:#14161a;
+    --band-ink:#f2f3f5;
+    --band-muted:#a7adb6;
+    --low:#177245;
+    --low-bg:#e2f3e9;
+    --lowmed:#9a6206;
+    --lowmed-bg:#fdf0d5;
+    --na:#9aa1a9;
+    --shadow:0 1px 2px rgba(16,20,24,.06),0 4px 14px rgba(16,20,24,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1013;
+      --surface:#171a1f;
+      --surface-2:#1d2127;
+      --ink:#eceef1;
+      --muted:#a3abb5;
+      --faint:#767f89;
+      --border:#2a2f37;
+      --accent:#ff7a29;
+      --accent-ink:#ff8b47;
+      --accent-soft:#33200f;
+      --band:#0a0b0d;
+      --band-ink:#f2f3f5;
+      --band-muted:#9aa2ac;
+      --low:#4cc07e;
+      --low-bg:#123324;
+      --lowmed:#e8b34b;
+      --lowmed-bg:#3a2c0d;
+      --na:#6d757f;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--bg);color:var(--ink);
+    font-size:15px;line-height:1.45;
+  }
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+  /* ---------- header band ---------- */
+  .band{
+    background:var(--band);color:var(--band-ink);
+    border-bottom:3px solid var(--accent);
+  }
+  .band-in{max-width:1180px;margin:0 auto;padding:22px 18px 18px}
+  .band h1{font-size:clamp(24px,4.5vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.08}
+  .band h1 .accent{color:var(--accent)}
+  .band .sub{color:var(--band-muted);margin-top:6px;font-size:14px;max-width:640px}
+  .stats{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:16px}
+  .stat b{display:block;font-size:20px;font-weight:800;letter-spacing:-.01em}
+  .stat span{font-size:12px;color:var(--band-muted);text-transform:uppercase;letter-spacing:.06em}
+
+  /* ---------- controls ---------- */
+  .controls{
+    position:sticky;top:0;z-index:20;
+    background:var(--bg);
+    border-bottom:1px solid var(--border);
+  }
+  .controls-in{max-width:1180px;margin:0 auto;padding:12px 18px 10px}
+  .row-search{display:flex;gap:10px;flex-wrap:wrap}
+  .search-wrap{flex:1 1 260px;position:relative}
+  .search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--faint);pointer-events:none}
+  #search{
+    width:100%;height:46px;padding:0 40px 0 38px;
+    border:1px solid var(--border);border-radius:8px;
+    background:var(--surface);color:var(--ink);
+    font:inherit;font-size:16px;outline:none;
+  }
+  #search:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  #search::-webkit-search-cancel-button,#search::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+  #clearSearch{
+    position:absolute;right:4px;top:50%;transform:translateY(-50%);
+    width:38px;height:38px;border:0;border-radius:6px;background:transparent;
+    color:var(--muted);font-size:18px;cursor:pointer;display:none;
+  }
+  .select-wrap{display:flex;gap:10px;flex-wrap:wrap}
+  .field{display:flex;flex-direction:column;gap:3px}
+  .field label{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  select{
+    height:46px;padding:0 10px;border:1px solid var(--border);border-radius:8px;
+    background:var(--surface);color:var(--ink);font:inherit;font-size:15px;outline:none;cursor:pointer;
+  }
+  select:focus{border-color:var(--accent)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .chip{
+    min-height:38px;padding:7px 14px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--border);background:var(--surface);color:var(--ink);
+    font:inherit;font-size:14px;font-weight:600;
+  }
+  .chip .cnt{color:var(--faint);font-weight:500;font-size:12.5px;margin-left:4px}
+  .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .chip[aria-pressed="true"] .cnt{color:inherit;opacity:.65}
+  .chip:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .chips-label{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+
+  /* ---------- results ---------- */
+  main{max-width:1180px;margin:0 auto;padding:16px 18px 30px}
+  .result-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .result-line .count{font-weight:700}
+  .result-line .hint{color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:1020px){.grid{grid-template-columns:1fr 1fr 1fr}}
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    box-shadow:var(--shadow);padding:14px 16px 12px;display:flex;flex-direction:column;
+  }
+  .card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .brand-tag{font-size:11px;font-weight:800;letter-spacing:.09em;color:var(--accent-ink);text-transform:uppercase}
+  .model{font-size:16.5px;font-weight:700;line-height:1.25;margin-top:2px;letter-spacing:-.01em}
+  .badge{
+    flex:none;font-size:11px;font-weight:800;letter-spacing:.05em;
+    padding:4px 8px;border-radius:5px;text-transform:uppercase;
+  }
+  .badge.low{color:var(--low);background:var(--low-bg)}
+  .badge.lowmed{color:var(--lowmed);background:var(--lowmed-bg)}
+  .meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;color:var(--muted);font-size:13px}
+  .meta b{color:var(--ink);font-weight:600}
+  .price-block{margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)}
+  .price-year{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .price{font-size:23px;font-weight:700;letter-spacing:-.01em;margin-top:1px}
+  .price.na{font-size:15px;font-weight:600;color:var(--na);letter-spacing:0;padding:5px 0 4px}
+  .range-line{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .range-line .mono{font-size:12.5px}
+  .card-actions{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+  .card-actions .toggle-btn{flex:1}
+  .sim-btn{
+    min-height:38px;padding:8px 12px;border-radius:7px;cursor:pointer;
+    border:1px solid var(--accent);background:var(--accent);color:#fff;
+    font:inherit;font-size:13.5px;font-weight:700;white-space:nowrap;
+  }
+  .sim-btn:hover{filter:brightness(1.08)}
+  .sim-btn:disabled{background:var(--surface-2);border-color:var(--border);color:var(--na);cursor:not-allowed;filter:none}
+
+  /* ---------- simulasi kredit ---------- */
+  .sim-overlay{
+    position:fixed;inset:0;z-index:50;background:rgba(10,12,14,.55);
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .sim-overlay[hidden]{display:none}
+  .sim-panel{
+    background:var(--surface);color:var(--ink);width:100%;max-width:560px;
+    max-height:92vh;overflow-y:auto;border-radius:14px 14px 0 0;
+    box-shadow:0 -8px 40px rgba(0,0,0,.35);
+  }
+  @media(min-width:640px){
+    .sim-overlay{align-items:center;padding:20px}
+    .sim-panel{border-radius:14px}
+  }
+  .sim-head{
+    display:flex;justify-content:space-between;gap:12px;align-items:flex-start;
+    padding:18px 18px 12px;border-bottom:3px solid var(--accent);
+    position:sticky;top:0;background:var(--surface);z-index:2;
+  }
+  .sim-head h2{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.2;margin-top:2px}
+  .sim-sub{color:var(--muted);font-size:13px;margin-top:3px}
+  .sim-close{
+    flex:none;width:38px;height:38px;border:1px solid var(--border);border-radius:8px;
+    background:var(--surface-2);color:var(--ink);font-size:20px;cursor:pointer;line-height:1;
+  }
+  .sim-body{padding:16px 18px 20px}
+  .sim-top{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  .sim-top .field{flex:0 0 128px}
+  .sim-mrp{flex:1;min-width:180px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 12px}
+  .sim-mrp span{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .sim-mrp b{font-size:19px;font-weight:700}
+  .dp-block{margin-top:16px}
+  .dp-row{display:flex;gap:10px;align-items:center;margin-top:3px}
+  .dp-row input[type="text"]{
+    flex:1;min-width:0;height:46px;padding:0 12px;border:1px solid var(--border);border-radius:8px;
+    background:var(--surface);color:var(--ink);font:inherit;font-size:16px;outline:none;
+  }
+  .dp-row input[type="text"]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .dp-pct{font-size:15px;font-weight:700;color:var(--accent-ink);min-width:54px;text-align:right}
+  input[type="range"]{width:100%;margin-top:8px;accent-color:var(--accent);height:28px;cursor:pointer}
+  .sim-hint{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .sim-warn{font-size:12.5px;color:var(--accent-ink);font-weight:700;margin-top:2px;display:none}
+  .sim-sec-title{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+  .sim-rows{border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .sim-row{display:flex;justify-content:space-between;gap:14px;padding:8px 12px;font-size:14px;border-bottom:1px solid var(--border)}
+  .sim-row:last-child{border-bottom:0}
+  .sim-row span{color:var(--muted)}
+  .sim-row b{font-weight:600;text-align:right}
+  .sim-row.total{background:var(--surface-2)}
+  .sim-row.total span{color:var(--ink);font-weight:700}
+  .sim-row.total b{font-weight:700}
+  .sim-angs{
+    margin-top:14px;background:var(--band);color:var(--band-ink);border-radius:10px;padding:14px 16px;
+    display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  .sim-angs .lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--band-muted);display:block}
+  .sim-angs .big{font-size:26px;font-weight:800;letter-spacing:-.01em;display:block;line-height:1.15}
+  .sim-angs .mid{font-size:19px;font-weight:700;display:block;line-height:1.15}
+  .sim-angs .per{font-size:13px;color:var(--band-muted)}
+  .sim-angs .right{text-align:right}
+  .sim-table{width:100%;border-collapse:collapse}
+  .sim-table th,.sim-table td{padding:8px 10px;font-size:14px;border-bottom:1px solid var(--border);text-align:left}
+  .sim-table th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .sim-table td.num,.sim-table th.num{text-align:right}
+  .sim-table tbody tr{cursor:pointer}
+  .sim-table tbody tr:hover{background:var(--surface-2)}
+  .sim-table tr.sel{background:var(--accent-soft)}
+  .sim-table tr.sel td{color:var(--accent-ink);font-weight:700}
+  .sim-note{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.55}
+  .status-seg{display:flex;gap:8px;margin-top:3px}
+  .status-seg button{
+    flex:1;min-height:40px;padding:8px 10px;border-radius:8px;cursor:pointer;
+    border:1px solid var(--border);background:var(--surface);color:var(--ink);
+    font:inherit;font-size:13.5px;font-weight:600;
+  }
+  .status-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .sim-row.hl{background:var(--accent-soft)}
+  .sim-row.hl span{color:var(--accent-ink);font-weight:700}
+  .sim-row.hl b{color:var(--accent-ink);font-weight:700}
+  .toggle-btn{
+    min-height:38px;padding:8px 12px;width:100%;
+    border:1px solid var(--border);border-radius:7px;background:var(--surface-2);
+    color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .toggle-btn:hover{border-color:var(--accent)}
+  .toggle-btn .arrow{transition:transform .18s ease;color:var(--muted)}
+  .card.open .toggle-btn .arrow{transform:rotate(180deg)}
+  .detail{display:none;margin-top:12px}
+  .card.open .detail{display:block}
+  .detail table{width:100%;border-collapse:collapse}
+  .detail th,.detail td{padding:6px 4px;font-size:13.5px;border-bottom:1px solid var(--border);text-align:left}
+  .detail tr:last-child th,.detail tr:last-child td{border-bottom:0}
+  .detail th{color:var(--muted);font-weight:600;width:64px}
+  .detail td{text-align:right;font-weight:600}
+  .detail td.na{color:var(--na);font-weight:500}
+  .detail tr.sel th{color:var(--accent-ink)}
+  .detail tr.sel td{color:var(--accent-ink)}
+  .empty{
+    display:none;background:var(--surface);border:1px dashed var(--border);border-radius:10px;
+    padding:34px 20px;text-align:center;color:var(--muted);
+  }
+  .empty b{color:var(--ink);display:block;font-size:16px;margin-bottom:4px}
+  footer{max-width:1180px;margin:0 auto;padding:0 18px 34px;color:var(--muted);font-size:13px}
+  footer .src{border-top:1px solid var(--border);padding-top:14px}
+  footer b{color:var(--ink)}
+  @media (prefers-reduced-motion: reduce){
+    .toggle-btn .arrow{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="band-in">
+    <h1>Katalog Harga <span class="accent">MRP</span> Motor</h1>
+    <p class="sub">Daftar harga patokan (MRP) semua merk dan model untuk wilayah Jawa Barat, lengkap per tahun produksi 2017–2026.</p>
+    <div class="stats">
+      <div class="stat"><b id="statModels">–</b><span>Model motor</span></div>
+      <div class="stat"><b>5</b><span>Merk</span></div>
+      <div class="stat"><b>2017–2026</b><span>Tahun produksi</span></div>
+      <div class="stat"><b>Nov–Des 2026</b><span>Masa berlaku modul</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-in">
+    <div class="row-search">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+        <input id="search" type="search" placeholder="Cari model… mis. Vario, NMAX, Scoopy" autocomplete="off" aria-label="Cari model motor">
+        <button id="clearSearch" aria-label="Hapus pencarian">&times;</button>
+      </div>
+      <div class="select-wrap">
+        <div class="field">
+          <label for="yearSel">Tahun</label>
+          <select id="yearSel"></select>
+        </div>
+        <div class="field">
+          <label for="sortSel">Urutkan</label>
+          <select id="sortSel">
+            <option value="name">Nama A–Z</option>
+            <option value="high">Harga tertinggi</option>
+            <option value="low">Harga terendah</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="chips" id="brandChips" role="group" aria-label="Filter merk"></div>
+    <div class="chips" id="riskChips" role="group" aria-label="Filter kategori risiko">
+      <span class="chips-label">Risiko</span>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="result-line">
+    <span class="count" id="resultCount"></span>
+    <span class="hint">Ketuk “Semua tahun” untuk rincian harga, atau “Simulasi Kredit” untuk menghitung angsurannya.</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">
+    <b>Tidak ada model yang cocok</b>
+    Coba kata kunci lain, atau longgarkan filter merk dan risikonya.
+  </div>
+</main>
+
+<div class="sim-overlay" id="simOverlay" hidden>
+  <div class="sim-panel" role="dialog" aria-modal="true" aria-labelledby="simTitle">
+    <div class="sim-head">
+      <div>
+        <div class="brand-tag" id="simBrand"></div>
+        <h2 id="simTitle">Simulasi Kredit</h2>
+        <div class="sim-sub" id="simMeta"></div>
+      </div>
+      <button class="sim-close" id="simClose" type="button" aria-label="Tutup simulasi kredit">&times;</button>
+    </div>
+    <div class="sim-body">
+      <div class="sim-top">
+        <div class="field">
+          <label for="simYear">Tahun</label>
+          <select id="simYear"></select>
+        </div>
+        <div class="sim-mrp"><span>MRP tahun terpilih</span><b class="mono" id="simMrp">–</b></div>
+      </div>
+      <div class="dp-block">
+        <div class="field">
+          <label for="simDp">Uang muka (DP)</label>
+          <div class="dp-row">
+            <input id="simDp" type="text" inputmode="numeric" autocomplete="off">
+            <span class="dp-pct mono" id="simDpPct"></span>
+          </div>
+        </div>
+        <input id="simDpRange" type="range" min="15" max="60" step="1" aria-label="Geser persentase DP">
+        <div class="sim-hint" id="simDpHint"></div>
+        <div class="sim-warn" id="simDpWarn"></div>
+      </div>
+      <div class="sim-sec-title">Pencairan &amp; Cair ke Showroom</div>
+      <div class="field">
+        <label>Status kepemilikan rumah</label>
+        <div class="status-seg" role="group" aria-label="Status kepemilikan rumah">
+          <button type="button" id="stSelain" aria-pressed="true">Selain Rumah Milik</button>
+          <button type="button" id="stMilik" aria-pressed="false">Rumah Milik</button>
+        </div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label for="simCairInput">Pencairan yang diinginkan</label>
+        <div class="dp-row">
+          <input id="simCairInput" type="text" inputmode="numeric" autocomplete="off">
+          <span class="dp-pct mono">Rp</span>
+        </div>
+      </div>
+      <div class="sim-hint">Isi pencairan yang diinginkan, DP otomatis menyesuaikan (pencairan = MRP − DP). Cair ke Showroom = pencairan ditambah Budget Program Rp 200.000 — jadi kalau dihitung dari sisi cair ke showroom, pencairan = cair ke showroom − Rp 200.000.</div>
+      <div class="sim-rows" id="simCair" style="margin-top:10px"></div>
+      <div class="sim-warn" id="simCairWarn">Pencairan saat ini di atas batas maksimal pencairan untuk status ini — di modul muncul peringatan “CEK LAGI!! KETINGGIAN..”.</div>
+      <div class="sim-sec-title">Rincian pokok hutang</div>
+      <div class="sim-rows" id="simBreakdown"></div>
+      <div class="sim-angs" id="simAngs"></div>
+      <div class="sim-sec-title">Tabel angsuran semua tenor</div>
+      <table class="sim-table">
+        <thead><tr><th>Tenor</th><th>Bunga/thn</th><th class="num">Angsuran/bln</th><th class="num">Total bayar</th></tr></thead>
+        <tbody id="simTableBody"></tbody>
+      </table>
+      <p class="sim-note">Estimasi mengikuti struktur Modul SMAC Jawa Barat: pokok hutang = pencairan + biaya admin Rp 1.200.000 + fidusia (Rp 115.000, atau Rp 165.000 bila MRP ≥ Rp 50 juta) + asuransi sesuai tenor + biaya lain-lain Rp 500.000. Cair ke Showroom = pencairan ditambah Budget Program SMAC Rp 200.000, dan maksimal cair ke showroom = maksimal pencairan ditambah Rp 200.000 yang sama; pokok hutang dan angsuran tetap dihitung dari pencairan. Maksimal pencairan = MRP dikurangi DP nett minimum (10–20% dari MRP tergantung status kepemilikan rumah dan kategori risiko, ditambah fidusia, dibulatkan ke atas per Rp 100.000) lalu dikurangi Rp 400.000, mengikuti rumus modul yang sama. Bunga memakai tabel modul per tahun kendaraan dan tenor — motor tahun lebih tua bunganya lebih tinggi. Angsuran dihitung dengan rumus anuitas (PMT) dan dibulatkan ke atas per Rp 1.000, sama seperti di modul. Angka final mengikuti persetujuan leasing dan dapat berbeda dari simulasi ini.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="src">
+    <p><b>Sumber data:</b> file MODUL_JABAR_NOVEMBER_26__NONKS.xlsx — Modul SMAC Jawa Barat, masa berlaku 1 November sampai 31 Desember 2026. Harga tampil persis seperti di file; tahun yang di file bernilai 0, kosong, atau error ditampilkan sebagai <b>tidak tersedia</b>. Simulasi kredit bersifat estimasi dari struktur modul yang sama: DP nett minimum 10–20% dari MRP tergantung status kepemilikan rumah dan kategori risiko, admin Rp 1.200.000, fidusia Rp 115.000 (Rp 165.000 bila MRP ≥ Rp 50 juta), asuransi sesuai tenor, biaya lain-lain Rp 500.000, dan bunga per tahun kendaraan sesuai tabel modul.</p>
+  </div>
+</footer>
+
+<script>
+var YEARS = [2026,2025,2024,2023,2022,2021,2020,2019,2018,2017];
+var DATA = [{"b":"HONDA","m":"ADV 150 CBS","cc":150,"r":"LOW","f":"ADV","p":[null,null,null,null,28100000,27200000,26400000,26100000,null,null]},{"b":"HONDA","m":"ADV 150 ABS","cc":150,"r":"LOW","f":"ADV","p":[null,null,null,null,30600000,29800000,29000000,28200000,null,null]},{"b":"HONDA","m":"ADV 160 CBS","cc":160,"r":"LOW","f":"ADV","p":[null,34700000,32700000,31200000,29300000,null,null,null,null,null]},{"b":"HONDA","m":"ADV 160 ABS","cc":160,"r":"LOW","f":"ADV","p":[null,37300000,35400000,33300000,32000000,null,null,null,null,null]},{"b":"HONDA","m":"NEW ADV 160 CBS","cc":100,"r":"LOW","f":"BEAT","p":[35900000,34900000,null,null,null,null,null,null,null,null]},{"b":"HONDA","m":"NEW ADV 160 ABS","cc":100,"r":"LOW","f":"BEAT","p":[38600000,37500000,null,null,null,null,null,null,null,null]},{"b":"HONDA","m":"NEW ADV 160 ROADSYNC","cc":100,"r":"LOW","f":"BEAT","p":[39600000,38600000,null,null,null,null,null,null,null,null]},{"b":"HONDA","m":"NEW BEAT FI POP CW","cc":100,"r":"LOW","f":"BEAT","p":[null,null,null,null,null,null,10800000,10500000,10100000,null]},{"b":"HONDA","m":"NEW BEAT FI POP CBS","cc":100,"r":"LOW","f":"BEAT","p":[null,null,null,null,null,null,11000000,10700000,10300000,null]},{"b":"HONDA","m":"N BEAT FI POP CBSISS","cc":100,"r":"LOW","f":"BEAT","p":[null,null,null,null,null,null,11300000,11000000,10700000,null]},{"b":"HONDA","m":"BEAT FI SPORTY CW","cc":100,"r":"LOW","f":"BEAT","p":[null,null,null,null,null,null,12800000,12400000,12100000,null]},{"b":"HONDA","m":"N BEAT FI SPORTY CBS","cc":100,"r":"LOW","f":"BEAT","p":[null,null,null,null,null,null,13000000,12700000,12300000,null]},{"b":"HONDA","m":"NEW BEAT SPORTY ISS","cc":100,"r":"LOW","f":"BEAT","p":[null,null,null,null,null,null,13300000,13000000,12700000,null]},{"b":"HONDA","m":"ALL NEW BEAT CBS","cc":100,"r":"LOW","f":"BEAT","p":[18300000,18000000,17000000,16000000,15100000,14400000,14200000,null,null,null]},{"b":"HONDA","m":"ALL NEW BEAT CBS ISS","cc":100,"r":"LOW","f":"BEAT","p":[null,null,null,16300000,15400000,14800000,14500000,null,null,null]},{"b":"HONDA","m":"BEAT DELUXE CBS ISS","cc":100,"r":"LOW","f":"NON PROGRAM","p":[19600000,19000000,17900000,17000000,16000000,15500000,15500000,null,null,null]},{"b":"HONDA","m":"BEAT STREAT ESP","cc":100,"r":"LOW","f":"NON PROGRAM","p":[19600000,19100000,17500000,16500000,15600000,15100000,15100000,14500000,14000000,null]},{"b":"HONDA","m":"ALL NEW BEAT DELUXE SMARTKEY","cc":100,"r":"LOW","f":"NON PROGRAM","p":[20100000,19500000,18400000,null,null,null,null,null,null,null]},{"b":"HONDA","m":"NEW BLADE S 125 FI","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,7800000,null]},{"b":"HONDA","m":"NEW BLADE R 125 FI","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,7900000,null]},{"b":"HONDA","m":"NEW BLADE REPSOL","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,8100000,null]},{"b":"HONDA","m":"CB 150 R STREETFIRE","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,20800000,19800000,18700000,null]},{"b":"HONDA","m":"CB150R STREETFIRE SE","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,21700000,20600000,19600000,null]},{"b":"HONDA","m":"NEW CB 150R STREETFIRE","cc":150,"r":"LOW","f":"NON PROGRAM","p":[30700000,28900000,27100000,26100000,25600000,24500000,null,null,null,null]},{"b":"HONDA","m":"N CB150R STRETFIRESE","cc":150,"r":"LOW","f":"NON PROGRAM","p":[31700000,29800000,28000000,26900000,25900000,25400000,null,null,null,null]},{"b":"HONDA","m":"CB 150 VERZA","cc":150,"r":"LOW","f":"NON PROGRAM","p":[22200000,21000000,19700000,18600000,17600000,16500000,15500000,14400000,13400000,null]},{"b":"HONDA","m":"CB 150 VERZA CW","cc":150,"r":"LOW","f":"NON PROGRAM","p":[22800000,21600000,20200000,19200000,18100000,17100000,16000000,15000000,13900000,null]},{"b":"HONDA","m":"CB 150X","cc":150,"r":"LOW","f":"NON PROGRAM","p":[31200000,29300000,27600000,26500000,26000000,null,null,null,null,null]},{"b":"HONDA","m":"CB 150 X SE","cc":150,"r":"LOW","f":"NON PROGRAM","p":[31600000,29700000,28000000,26900000,25900000,null,null,null,null,null]},{"b":"HONDA","m":"ALL NEW CBR 150 R","cc":150,"r":"LOW","f":"NON PROGRAM","p":[32900000,29300000,28500000,26500000,25600000,24000000,22400000,19800000,16600000,null]},{"b":"HONDA","m":"ALL N CBR 150 R SE A","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,29100000,27100000,26100000,24500000,22900000,20300000,17200000,null]},{"b":"HONDA","m":"CBR 150 R ABS","cc":150,"r":"LOW","f":"NON PROGRAM","p":[38200000,32800000,32200000,30000000,28500000,25900000,23300000,20600000,17500000,null]},{"b":"HONDA","m":"A N CBR 150R R E ABS","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,32500000,30300000,28800000,26200000,24100000,21000000,17800000,null]},{"b":"HONDA","m":"A N CBR 150R GP ABS","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,32500000,30300000,28800000,26200000,24100000,21000000,17800000,null]},{"b":"HONDA","m":"NEW CBR 150R RACING/TRICOLOR-NON ABS","cc":150,"r":"LOW","f":"NON PROGRAM","p":[35000000,31900000,29800000,null,null,null,null,null,null,null]},{"b":"HONDA","m":"NEW CBR 150R RACING/TRICOLOR-ABS","cc":150,"r":"LOW","f":"NON PROGRAM","p":[38800000,35600000,33300000,null,null,null,null,null,null,null]},{"b":"HONDA","m":"NEW CBR 250 RR STD","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[52500000,45600000,42300000,41200000,39600000,38100000,36500000,35000000,33400000,null]},{"b":"HONDA","m":"CBR 250RR (STD) R E","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[null,null,null,null,40600000,39100000,37500000,36000000,34500000,null]},{"b":"HONDA","m":"NEW CBR 250 RR ABS","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[null,null,null,null,45300000,43800000,42300000,41200000,39600000,null]},{"b":"HONDA","m":"CBR 250RR (ABS) R E","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[null,null,null,null,48300000,46800000,45200000,43700000,42200000,null]},{"b":"HONDA","m":"CBR250RR SP","cc":250,"r":"LOW MED","f":"CRF","p":[62200000,54100000,50100000,48600000,47100000,null,null,null,null,null]},{"b":"HONDA","m":"CBR250RR SPQS","cc":250,"r":"LOW MED","f":"CRF","p":[65300000,56900000,52700000,51200000,49600000,null,null,null,null,null]},{"b":"HONDA","m":"CBR250RR SPQS RACING/TRICOLOR","cc":250,"r":"LOW MED","f":"CRF","p":[65800000,57400000,53100000,51600000,50000000,null,null,null,null,null]},{"b":"HONDA","m":"CRF 150 L","cc":150,"r":"LOW","f":"GENIO","p":[35300000,33400000,31500000,30600000,29800000,29000000,28200000,27300000,26500000,null]},{"b":"HONDA","m":"CRF 250L","cc":250,"r":"LOW MED","f":"GENIO","p":[80900000,76600000,72200000,70600000,null,null,null,null,null,null]},{"b":"HONDA","m":"CRF 250 RL","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[89700000,84800000,79900000,78400000,76900000,75300000,73800000,72300000,70700000,null]},{"b":"HONDA","m":"GENIO CBS","cc":100,"r":"LOW","f":"PCX","p":[19800000,18700000,17700000,16600000,15600000,14500000,14000000,13500000,null,null]},{"b":"HONDA","m":"GENIO CBS-ISS","cc":150,"r":"LOW","f":"PCX","p":[20300000,19300000,18100000,17100000,16000000,15000000,14200000,13700000,null,null]},{"b":"HONDA","m":"GENIO CBS SPECIAL COLOR","cc":150,"r":"LOW","f":"PCX","p":[20000000,null,null,null,null,null,null,null,null,null]},{"b":"HONDA","m":"NEW MEGA PRO FI","cc":150,"r":"LOW","f":"PCX","p":[null,null,null,null,null,null,null,null,8100000,null]},{"b":"HONDA","m":"PCX150","cc":150,"r":"LOW","f":"PCX","p":[null,null,null,null,null,null,null,null,17600000,null]},{"b":"HONDA","m":"ALL NEW PCX 150 CBS","cc":150,"r":"LOW","f":"PCX","p":[null,null,null,null,null,25900000,24500000,23200000,21800000,null]},{"b":"HONDA","m":"ALL NEW PCX 150 ABS","cc":150,"r":"LOW","f":"PCX","p":[null,null,null,null,null,27200000,25900000,25000000,23700000,null]},{"b":"HONDA","m":"PCX HYBRID","cc":160,"r":"LOW","f":"PCX","p":[null,null,null,null,null,30100000,27000000,24400000,21300000,null]},{"b":"HONDA","m":"ALL NEW PCX 160 CBS","cc":160,"r":"LOW","f":"PCX","p":[null,null,31200000,30100000,29100000,27600000,null,null,null,null]},{"b":"HONDA","m":"ALL NEW PCX 160 ABS","cc":160,"r":"LOW","f":"PCX","p":[null,null,32800000,31800000,30700000,29200000,null,null,null,null]},{"b":"HONDA","m":"ALL NEW PCX 160E:HEV","cc":100,"r":"LOW","f":"NON PROGRAM","p":[null,null,41600000,40900000,39900000,36800000,null,null,null,null]},{"b":"HONDA","m":"NEW PCX 160 CBS","cc":100,"r":"LOW","f":"NON PROGRAM","p":[33500000,32500000,31400000,null,null,null,null,null,null,null]},{"b":"HONDA","m":"NEW PCX 160 ABS","cc":100,"r":"LOW","f":"NON PROGRAM","p":[36700000,35700000,33000000,null,null,null,null,null,null,null]},{"b":"HONDA","m":"NEW PCX 160 ABS ROADSYNC","cc":100,"r":"LOW","f":"NON PROGRAM","p":[39700000,38700000,35600000,null,null,null,null,null,null,null]},{"b":"HONDA","m":"NEW REVO FI SW","cc":100,"r":"LOW","f":"SCOOPY","p":[null,null,null,null,null,null,null,null,6400000,null]},{"b":"HONDA","m":"NEW REVO FI CW","cc":100,"r":"LOW","f":"SCOOPY","p":[null,null,null,null,null,null,null,null,7100000,null]},{"b":"HONDA","m":"NEW REVO FI FIT","cc":100,"r":"LOW","f":"SCOOPY","p":[14700000,12800000,11800000,11300000,10800000,10200000,9700000,9200000,8700000,null]},{"b":"HONDA","m":"NEW REVO X","cc":100,"r":"LOW","f":"SCOOPY","p":[16100000,14000000,13000000,12400000,11900000,11400000,10900000,10300000,9800000,null]},{"b":"HONDA","m":"SCOOPY SPORTY/SCOOPY FASHION","cc":100,"r":"LOW","f":"NON PROGRAM","p":[null,null,20800000,19900000,18500000,17800000,17100000,16300000,15600000,null]},{"b":"HONDA","m":"SCOOPY PRESTIGE/SCOOPY STYLISH","cc":100,"r":"LOW","f":"NON PROGRAM","p":[null,null,21600000,20600000,19200000,18400000,17700000,17000000,16200000,null]},{"b":"HONDA","m":"NEW SCOOPY FASHION/NEW SCOOPY ENERGETIC","cc":100,"r":"LOW","f":"NON PROGRAM","p":[22700000,22100000,21100000,null,null,null,null,null,null,null]},{"b":"HONDA","m":"NEW SCOOPY PRESTIGE/NEW SCOOPY STYLISH","cc":125,"r":"LOW","f":"NON PROGRAM","p":[23600000,22800000,21800000,null,null,null,null,null,null,null]},{"b":"HONDA","m":"SPACY HELM IN PGMFI","cc":125,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,6500000,null]},{"b":"HONDA","m":"SONIC 150 R","cc":125,"r":"LOW","f":"NON PROGRAM","p":[22900000,20000000,18400000,17400000,16300000,15300000,14200000,13200000,12100000,null]},{"b":"HONDA","m":"SONIC 150 R SE","cc":150,"r":"LOW","f":"NON PROGRAM","p":[23400000,20300000,18900000,17800000,16800000,15700000,14700000,13600000,12600000,null]},{"b":"HONDA","m":"NEW SUPRA X 125PGMFI","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,8800000,null]},{"b":"HONDA","m":"NEWSUPRA X 125 FI SW","cc":160,"r":"LOW","f":"STYLO","p":[17300000,16100000,14700000,12900000,11800000,10800000,9700000,8700000,7600000,null]},{"b":"HONDA","m":"NEWSUPRA X 125 CW FI","cc":160,"r":"LOW","f":"STYLO","p":[18200000,17100000,15400000,13600000,12600000,11500000,10500000,9400000,8400000,null]},{"b":"HONDA","m":"N SUPRA GTR 150 SPTY","cc":150,"r":"LOW","f":"VARIO","p":[21800000,21200000,19800000,17200000,15800000,14400000,13400000,12300000,11300000,null]},{"b":"HONDA","m":"N SUPRA GTR 150 EXC","cc":150,"r":"LOW","f":"VARIO","p":[21900000,21300000,20100000,17400000,16000000,14400000,13400000,12300000,11300000,null]},{"b":"HONDA","m":"STYLO 160 CBS","cc":160,"r":"LOW","f":"VARIO","p":[29300000,28300000,27200000,null,null,null,null,null,null,null]},{"b":"HONDA","m":"STYLO 160 ABS","cc":160,"r":"LOW","f":"VARIO","p":[32200000,31200000,30100000,null,null,null,null,null,null,null]},{"b":"HONDA","m":"N VARIO110 ESP CBS","cc":110,"r":"LOW","f":"VARIO","p":[null,null,null,null,null,null,12900000,12600000,12200000,null]},{"b":"HONDA","m":"NVARIO 110 ESPCBSISS","cc":110,"r":"LOW","f":"VARIO","p":[null,null,null,null,null,null,13500000,13200000,12900000,null]},{"b":"HONDA","m":"VARIO 125 CBS","cc":125,"r":"LOW","f":"VARIO","p":[null,23600000,22500000,21300000,20000000,18000000,17200000,16300000,15500000,null]},{"b":"HONDA","m":"VARIO 125 CBS ISS","cc":160,"r":"LOW","f":"VARIO","p":[null,25400000,24300000,22900000,21600000,19600000,18700000,17900000,17100000,null]},{"b":"HONDA","m":"N VARIO 125 ESP CBS","cc":150,"r":"LOW","f":"NON PROGRAM","p":[25200000,24100000,null,null,null,null,null,null,null,null]},{"b":"HONDA","m":"NVARIO 125 ESPCBSISS","cc":150,"r":"LOW","f":"NON PROGRAM","p":[26400000,25900000,null,null,null,null,null,null,null,null]},{"b":"HONDA","m":"ALL NEW VARIO 125 STREET","cc":125,"r":"LOW","f":"AEROX","p":[26700000,26200000,null,null,null,null,null,null,null,null]},{"b":"HONDA","m":"NEW VARIO 150 SPORTY","cc":155,"r":"LOW","f":"AEROX","p":[null,null,null,null,22000000,21200000,20300000,19500000,18600000,null]},{"b":"HONDA","m":"NEW VARIO 150 EXS","cc":155,"r":"LOW","f":"AEROX","p":[null,null,null,null,22400000,21600000,20700000,19900000,19100000,null]},{"b":"HONDA","m":"VARIO 160 CBS","cc":155,"r":"LOW","f":"AEROX","p":[26900000,26000000,24400000,23400000,22300000,null,null,null,null,null]},{"b":"HONDA","m":"VARIO 160 ABS","cc":155,"r":"LOW","f":"AEROX","p":[29800000,28200000,26500000,26000000,24900000,null,null,null,null,null]},{"b":"HONDA","m":"VERZA 150 SPOKE","cc":155,"r":"LOW","f":"AEROX","p":[null,null,null,null,null,null,null,null,9200000,null]},{"b":"HONDA","m":"VERZA 150 CW","cc":155,"r":"LOW","f":"AEROX","p":[null,null,null,null,null,null,null,null,9600000,null]},{"b":"YAMAHA","m":"AEROX 125 CW","cc":155,"r":"LOW","f":"AEROX","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"AEROX","cc":155,"r":"LOW","f":"AEROX","p":[null,null,null,24700000,23300000,22200000,21200000,20100000,19100000,null]},{"b":"YAMAHA","m":"AEROX 155 VVA S","cc":155,"r":"LOW","f":"AEROX","p":[null,null,null,26100000,25600000,24500000,23500000,22400000,21400000,null]},{"b":"YAMAHA","m":"AEROX 155 VVA R","cc":155,"r":"LOW","f":"AEROX","p":[null,null,null,24100000,23100000,22000000,21000000,19900000,18900000,null]},{"b":"YAMAHA","m":"AEROX 155 GP","cc":155,"r":"LOW","f":"AEROX","p":[null,null,null,22800000,21800000,20700000,19700000,18600000,17600000,null]},{"b":"YAMAHA","m":"A N AEROX155CONONABS","cc":155,"r":"LOW","f":"AEROX","p":[null,null,null,24900000,23500000,22400000,21400000,null,null,null]},{"b":"YAMAHA","m":"A N AEROX 155 CONABS","cc":155,"r":"LOW","f":"AEROX","p":[null,null,null,27900000,26200000,25700000,24600000,null,null,null]},{"b":"YAMAHA","m":"AEROX 155 CON GP ABS","cc":155,"r":"LOW","f":"AEROX","p":[null,null,null,26400000,25400000,24300000,23300000,null,null,null]},{"b":"YAMAHA","m":"AEROX 155 VVA STD","cc":150,"r":"LOW","f":"NON PROGRAM","p":[28200000,27700000,26100000,25600000,null,null,null,null,null,null]},{"b":"YAMAHA","m":"AEROX CYBERCITY 155","cc":100,"r":"LOW","f":"FAZIO","p":[28300000,27800000,26300000,25800000,null,null,null,null,null,null]},{"b":"YAMAHA","m":"ALL NEW AEROX 155 CONNECTED ABS","cc":100,"r":"LOW","f":"FAZIO","p":[32000000,31500000,29800000,28600000,null,null,null,null,null,null]},{"b":"YAMAHA","m":"AEROX ALPHA 155 STD","cc":125,"r":"LOW","f":"FINO","p":[29500000,29000000,27500000,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"AEROX ALPHA CYBERCITY","cc":125,"r":"LOW","f":"FINO","p":[33600000,33100000,31400000,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"AEROX ALPHA TURBO","cc":100,"r":"LOW","f":"FREEGO","p":[39000000,38500000,36400000,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"AEROX ALPHA TURBO ULTIMATE","cc":125,"r":"LOW","f":"FREEGO","p":[41000000,40500000,38300000,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"BYSON FI","cc":125,"r":"LOW","f":"FREEGO","p":[null,null,15700000,14700000,13600000,12600000,11500000,10500000,9400000,null]},{"b":"YAMAHA","m":"FAZZIO HYBRID","cc":125,"r":"LOW","f":"FREEGO","p":[21900000,20700000,19600000,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"FAZZIO NEO HYBRID C","cc":125,"r":"LOW","f":"NON PROGRAM","p":[23600000,22300000,21600000,20800000,19700000,null,null,null,null,null]},{"b":"YAMAHA","m":"FAZZIO LUX HYBRID C","cc":125,"r":"LOW","f":"NON PROGRAM","p":[24300000,22900000,22000000,21300000,20500000,null,null,null,null,null]},{"b":"YAMAHA","m":"FINO","cc":125,"r":"LOW","f":"GRAND FILANO","p":[19000000,17900000,16900000,15800000,14800000,13700000,12700000,11600000,10600000,null]},{"b":"YAMAHA","m":"FINO GRANDE 125","cc":125,"r":"LOW","f":"GRAND FILANO","p":[20000000,18900000,17700000,16600000,15600000,14500000,13500000,12400000,11400000,null]},{"b":"YAMAHA","m":"FREEGO","cc":100,"r":"LOW","f":"NON PROGRAM","p":[21000000,19800000,18500000,17500000,16400000,15400000,14300000,13300000,12200000,null]},{"b":"YAMAHA","m":"FREEGO S","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,15700000,14700000,13600000,12600000,11500000,null]},{"b":"YAMAHA","m":"FREEGO S ABS","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,17700000,16600000,15600000,14500000,13500000,null]},{"b":"YAMAHA","m":"FREEGO 125 CONNECTED","cc":150,"r":"LOW","f":"NON PROGRAM","p":[22700000,21400000,20100000,19100000,18000000,null,null,null,null,null]},{"b":"YAMAHA","m":"GEAR 125","cc":125,"r":"LOW","f":"NON PROGRAM","p":[17900000,16900000,15900000,15400000,14900000,14400000,14000000,null,null,null]},{"b":"YAMAHA","m":"GEAR 125 S-VERSION","cc":125,"r":"LOW","f":"NON PROGRAM","p":[18300000,17300000,16200000,15200000,14100000,13100000,12000000,null,null,null]},{"b":"YAMAHA","m":"GEAR ULTIMA 125","cc":125,"r":"LOW","f":"NON PROGRAM","p":[18500000,17500000,null,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"GEAR ULTIMA HYBRID S","cc":155,"r":"LOW","f":"NON PROGRAM","p":[19900000,18700000,null,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"GRD FILANO NEO HYB - NON CONNECTED","cc":155,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"GRAND FILANO HYBRID NEO CONNECTED","cc":155,"r":"LOW","f":"NON PROGRAM","p":[27000000,26100000,24600000,23800000,22900000,null,null,null,null,null]},{"b":"YAMAHA","m":"GRAND FILANO HYBRID LUX CONNECTED","cc":100,"r":"LOW","f":"NON PROGRAM","p":[27800000,26200000,25300000,24400000,23600000,null,null,null,null,null]},{"b":"YAMAHA","m":"JUPITER Z1 CW","cc":100,"r":"LOW","f":"NON PROGRAM","p":[18100000,15700000,14500000,13500000,12400000,11400000,10300000,9300000,8200000,null]},{"b":"YAMAHA","m":"NEW JUPITER MX 150","cc":125,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"MX KING 150","cc":125,"r":"LOW","f":"NON PROGRAM","p":[26100000,24500000,23100000,22000000,21000000,19900000,18900000,17800000,16800000,null]},{"b":"YAMAHA","m":"N JUPITER MXKING15GP","cc":125,"r":"LOW","f":"NON PROGRAM","p":[null,null,21600000,20500000,19500000,18400000,17400000,16300000,15300000,null]},{"b":"YAMAHA","m":"LEXI","cc":100,"r":"LOW","f":"NON PROGRAM","p":[null,null,19900000,18700000,17500000,15800000,14800000,13700000,12700000,null]},{"b":"YAMAHA","m":"LEXI S","cc":100,"r":"LOW","f":"NON PROGRAM","p":[null,null,22700000,21700000,20200000,18200000,17200000,16100000,15100000,null]},{"b":"YAMAHA","m":"LEXI S ABS","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,24900000,23900000,22400000,20800000,19200000,18100000,17100000,null]},{"b":"YAMAHA","m":"LEXI LX 155 STANDARD","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[26100000,25200000,23700000,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"LEXI LX 155 S","cc":155,"r":"LOW","f":"NMAX","p":[27900000,25400000,23900000,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"LEXI LX 155 CONNECTED/ABS","cc":155,"r":"LOW","f":"NMAX","p":[30400000,28800000,27100000,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"MIO J-CW FI","cc":155,"r":"LOW","f":"NMAX","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"MIO GT 125","cc":155,"r":"LOW","f":"NMAX","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"MIO M3 125 SP","cc":155,"r":"LOW","f":"NMAX","p":[null,null,null,null,null,null,8600000,8000000,7500000,null]},{"b":"YAMAHA","m":"NEW MIO M3 125 CW","cc":155,"r":"LOW","f":"NMAX","p":[15400000,13400000,12400000,11900000,11400000,10900000,10300000,9800000,9300000,29300000]},{"b":"YAMAHA","m":"MIO M3 AKS SSS","cc":155,"r":"LOW","f":"NMAX","p":[null,null,11600000,11100000,10600000,10000000,9500000,9000000,8500000,30200000]},{"b":"YAMAHA","m":"MIO Z","cc":155,"r":"LOW","f":"NMAX","p":[null,null,null,null,9400000,8900000,8400000,7800000,7300000,33900000]},{"b":"YAMAHA","m":"MIO S","cc":155,"r":"LOW","f":"NMAX","p":[null,null,null,null,10300000,9800000,9300000,8800000,8200000,38700000]},{"b":"YAMAHA","m":"MT 15","cc":155,"r":"LOW","f":"NMAX","p":[32400000,30100000,28400000,24800000,23500000,21900000,20300000,18700000,null,40500000]},{"b":"YAMAHA","m":"MT 25","cc":150,"r":"LOW","f":"NON PROGRAM","p":[47700000,45600000,43800000,38300000,35700000,34100000,32600000,31100000,29500000,null]},{"b":"YAMAHA","m":"N-MAX","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,23200000,22100000,21100000,20000000,null]},{"b":"YAMAHA","m":"N-MAX ABS","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,26100000,25000000,24000000,22900000,null]},{"b":"YAMAHA","m":"ALL NEW NMAX 155 STD","cc":150,"r":"LOW","f":"NON PROGRAM","p":[30700000,30200000,29000000,27300000,26200000,25200000,null,null,null,null]},{"b":"YAMAHA","m":"ALL NEW NMAX 155 S","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"ALL NEW NMAX 155 CON","cc":150,"r":"LOW","f":"NON PROGRAM","p":[31500000,31000000,30200000,28500000,26800000,25800000,null,null,null,null]},{"b":"YAMAHA","m":"ALL NEW NMAX 155 ABS","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[35100000,34600000,33000000,31200000,29300000,28300000,null,null,null,null]},{"b":"YAMAHA","m":"NMAX NEO VERSION","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[32100000,31600000,29800000,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"NMAX NEO S VERSION","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[33100000,32600000,30700000,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"NMAX TURBO","cc":125,"r":"LOW","f":"NON PROGRAM","p":[37000000,36500000,34600000,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"NMAX TURBO TECH MAX","cc":125,"r":"LOW","f":"NON PROGRAM","p":[43400000,41400000,39500000,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"NMAX TURBO TECH MAX ULTIMATE","cc":125,"r":"LOW","f":"NON PROGRAM","p":[45300000,43300000,41000000,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"R15","cc":125,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"ALL NEW R15 155 VVA","cc":100,"r":"LOW","f":"NON PROGRAM","p":[null,null,30400000,29400000,28400000,27300000,26300000,25800000,24700000,null]},{"b":"YAMAHA","m":"ALL NEW R15 GP155VVA","cc":100,"r":"LOW","f":"NON PROGRAM","p":[null,null,30600000,29600000,28600000,27600000,26500000,26000000,24900000,null]},{"b":"YAMAHA","m":"A N R15 155 C N ABS","cc":100,"r":"LOW","f":"NON PROGRAM","p":[37800000,35600000,33400000,30900000,28300000,null,null,null,null,null]},{"b":"YAMAHA","m":"ALL NEW R15 C ABS","cc":100,"r":"LOW","f":"NON PROGRAM","p":[41600000,39600000,37100000,34600000,32000000,null,null,null,null,null]},{"b":"YAMAHA","m":"ALL NEW R 15 CONNECTED GP","cc":100,"r":"LOW","f":"NON PROGRAM","p":[null,null,36500000,33900000,31400000,null,null,null,null,null]},{"b":"YAMAHA","m":"R25","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[57600000,54300000,51000000,48400000,45900000,43300000,41200000,38100000,35000000,null]},{"b":"YAMAHA","m":"R25 MOVISTAR GP TECH","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[null,null,49500000,47000000,44400000,41900000,39700000,36600000,33500000,null]},{"b":"YAMAHA","m":"R25 ABS","cc":250,"r":"LOW MED","f":"WR","p":[null,null,59400000,56900000,54300000,51800000,49200000,46200000,43100000,null]},{"b":"YAMAHA","m":"GT 125","cc":155,"r":"LOW","f":"WR","p":[null,null,null,null,null,null,null,null,7500000,null]},{"b":"YAMAHA","m":"NEW SOUL GT 125","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,8500000,null]},{"b":"YAMAHA","m":"ALL NEW SOUL GT 125 AKS","cc":155,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,12400000,11900000,11400000,10900000,10300000,null]},{"b":"YAMAHA","m":"ALL NEW SOUL GT 125 AKS SSS","cc":155,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,12900000,12300000,11800000,11300000,10800000,null]},{"b":"YAMAHA","m":"VEGA FORCE DB SW","cc":100,"r":"LOW","f":"XMAX","p":[null,null,11600000,11100000,10600000,10000000,9500000,9000000,8500000,null]},{"b":"YAMAHA","m":"VEGA FORCE DB CW","cc":100,"r":"LOW","f":"XMAX","p":[16500000,14300000,13300000,12200000,11200000,10100000,9100000,8000000,7000000,null]},{"b":"YAMAHA","m":"NEW VIXION ADVANCE","cc":100,"r":"LOW","f":"XMAX","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"NEW VIXION ADV GP","cc":125,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"YAMAHA","m":"ALL NEW VIXION-R","cc":125,"r":"LOW","f":"NON PROGRAM","p":[26600000,26100000,24700000,21300000,19500000,18700000,17700000,16600000,15600000,null]},{"b":"YAMAHA","m":"ALL NEW VIXION","cc":150,"r":"LOW","f":"D-TRACKER","p":[25700000,23600000,22200000,19700000,18600000,17600000,16000000,15500000,14400000,null]},{"b":"YAMAHA","m":"N VIXION KS MT GP LV","cc":150,"r":"LOW","f":"D-TRACKER","p":[null,null,21400000,18300000,16900000,15800000,14800000,13700000,12700000,null]},{"b":"YAMAHA","m":"WR 155 R","cc":155,"r":"LOW","f":"D-TRACKER","p":[38500000,36400000,34400000,31800000,29200000,27300000,26100000,null,null,null]},{"b":"YAMAHA","m":"WR 155 R MONSTER ENERGY RACING","cc":155,"r":"LOW","f":"NON PROGRAM","p":[null,null,33200000,32200000,31200000,30100000,null,null,null,null]},{"b":"YAMAHA","m":"XABRE","cc":155,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,15100000,14000000,null]},{"b":"YAMAHA","m":"ALL NEW XSR 155","cc":155,"r":"LOW","f":"NON PROGRAM","p":[37900000,34900000,33300000,31300000,29300000,27800000,26200000,null,null,null]},{"b":"YAMAHA","m":"ALL NEW XSR 155 WGP","cc":155,"r":"LOW","f":"NON PROGRAM","p":[null,35200000,33800000,31800000,29800000,null,null,null,null,null]},{"b":"YAMAHA","m":"XMAX","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[null,null,62800000,59500000,56300000,53400000,50500000,47700000,44800000,null]},{"b":"YAMAHA","m":"X MAX CONNECTED","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[68100000,63400000,65500000,62200000,58700000,55800000,null,null,null,null]},{"b":"YAMAHA","m":"XMAX TECH MAX","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[75000000,70700000,66900000,63100000,null,null,null,null,null,null]},{"b":"YAMAHA","m":"X - RIDE","cc":100,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,4900000,null]},{"b":"YAMAHA","m":"ALL NEW X-RIDE 125","cc":100,"r":"LOW","f":"NON PROGRAM","p":[17300000,16800000,14500000,13400000,11500000,9600000,7700000,6100000,5400000,null]},{"b":"KAWASAKI","m":"D TRACKER 150","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,29000000,28000000,26900000,25900000,25400000,24300000,23300000,null]},{"b":"KAWASAKI","m":"D TRACKER SE 150 CC","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,31000000,29900000,28900000,27900000,26800000,25800000,25300000,null]},{"b":"KAWASAKI","m":"D TRACKER X","cc":150,"r":"LOW","f":"NON PROGRAM","p":[63100000,54900000,50800000,49300000,47800000,46300000,44700000,43200000,41700000,null]},{"b":"KAWASAKI","m":"NINJA 250 FI","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,31200000,null]},{"b":"KAWASAKI","m":"NINJA 250 LTD","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,35100000,null]},{"b":"KAWASAKI","m":"NEW NINJA 250SE+ABS","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,40500000,null]},{"b":"KAWASAKI","m":"NINJA RR 250 MONO","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"KAWASAKI","m":"NINJA RR 250 MONOABS","cc":250,"r":"LOW MED","f":"KLX","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"KAWASAKI","m":"NINJA 250 SL","cc":250,"r":"LOW MED","f":"KLX","p":[null,null,null,28500000,27500000,26400000,25900000,24800000,23800000,null]},{"b":"KAWASAKI","m":"NEW NINJA 250","cc":250,"r":"LOW MED","f":"KLX","p":[62900000,59200000,55600000,53100000,50500000,48000000,45400000,42400000,39700000,null]},{"b":"KAWASAKI","m":"NINJA 250 SE NON ABS","cc":250,"r":"LOW MED","f":"KLX","p":[null,null,null,null,49300000,46800000,44200000,41200000,38500000,null]},{"b":"KAWASAKI","m":"N NINJA 250 SE ABS","cc":250,"r":"LOW MED","f":"KLX","p":[null,null,null,null,57400000,54800000,52300000,49200000,46200000,null]},{"b":"KAWASAKI","m":"NNINJA 250SE ABSMDP","cc":250,"r":"LOW MED","f":"KLX","p":[73400000,69200000,65000000,62500000,59900000,57400000,54800000,51800000,48700000,null]},{"b":"KAWASAKI","m":"Z125 PRO","cc":125,"r":"LOW","f":"KLX","p":[27900000,24700000,22900000,21900000,20800000,19800000,18700000,17700000,16600000,null]},{"b":"KAWASAKI","m":"Z125 PRO SE","cc":125,"r":"LOW","f":"KLX","p":[null,null,35600000,34000000,32500000,31000000,29400000,27900000,26300000,null]},{"b":"KAWASAKI","m":"NEW Z250 NON ABS","cc":250,"r":"LOW MED","f":"KLX","p":[null,null,null,null,null,null,null,null,26500000,null]},{"b":"KAWASAKI","m":"NEW Z250 ABS","cc":250,"r":"LOW MED","f":"KLX","p":[null,null,null,null,null,null,null,null,30700000,null]},{"b":"KAWASAKI","m":"Z250SL","cc":250,"r":"LOW MED","f":"KLX","p":[null,null,null,null,null,null,null,null,18600000,null]},{"b":"KAWASAKI","m":"Z 250SL ABS","cc":250,"r":"LOW MED","f":"KLX","p":[null,null,null,null,null,null,null,null,22700000,null]},{"b":"KAWASAKI","m":"KLX 150 L","cc":150,"r":"LOW","f":"KLX","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"KAWASAKI","m":"KLX 150 S","cc":150,"r":"LOW","f":"KLX","p":[32000000,30200000,28400000,27300000,26300000,25800000,24700000,23700000,22600000,null]},{"b":"KAWASAKI","m":"KLX 150","cc":150,"r":"LOW","f":"NON PROGRAM","p":[35300000,33200000,31200000,30100000,29100000,28100000,27000000,26000000,25500000,null]},{"b":"KAWASAKI","m":"KLX 150 SE","cc":150,"r":"LOW","f":"NON PROGRAM","p":[35700000,34200000,33400000,31400000,29500000,28500000,27500000,26400000,25900000,null]},{"b":"KAWASAKI","m":"KLX 150 BF","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,26400000,25900000,24800000,23800000,22700000,null]},{"b":"KAWASAKI","m":"KLX 150 BF SE","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,28000000,26900000,25900000,25400000,24300000,23300000,null]},{"b":"KAWASAKI","m":"KLX 150BF SE EXTREME","cc":150,"r":"LOW","f":"NON PROGRAM","p":[null,null,null,null,28400000,27300000,26300000,25800000,24700000,null]},{"b":"KAWASAKI","m":"KLX 150 SM","cc":150,"r":"LOW","f":"NON PROGRAM","p":[35600000,34100000,31500000,30400000,null,null,null,null,null,null]},{"b":"KAWASAKI","m":"KLX 150 SM SE","cc":150,"r":"LOW","f":"NON PROGRAM","p":[37800000,36300000,33400000,30900000,null,null,null,null,null,null]},{"b":"KAWASAKI","m":"KLX 230","cc":230,"r":"LOW MED","f":"NON PROGRAM","p":[40200000,39200000,32500000,31000000,29400000,27900000,26300000,25300000,null,null]},{"b":"KAWASAKI","m":"KLX 230 SE","cc":230,"r":"LOW MED","f":"NON PROGRAM","p":[46000000,43800000,37400000,35900000,34400000,32800000,31300000,29700000,null,null]},{"b":"KAWASAKI","m":"NEW KLX 230 SM","cc":230,"r":"LOW MED","f":"NON PROGRAM","p":[46000000,44500000,37400000,35900000,34400000,null,null,null,null,null]},{"b":"KAWASAKI","m":"KLX 230 SM SE NEW","cc":230,"r":"LOW MED","f":"NON PROGRAM","p":[47600000,46200000,38700000,37100000,35600000,null,null,null,null,null]},{"b":"KAWASAKI","m":"KLX 250","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[62700000,60600000,50500000,49000000,47500000,46000000,44400000,42900000,41400000,null]},{"b":"KAWASAKI","m":"KSR 110","cc":110,"r":"LOW","f":"NON PROGRAM","p":[null,null,33200000,30600000,28100000,26000000,23400000,20200000,17100000,null]},{"b":"KAWASAKI","m":"VERSYS X 250","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[56900000,53600000,50300000,47800000,45200000,42700000,40500000,37400000,34400000,null]},{"b":"KAWASAKI","m":"VERSYS X 250 TOURER","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[66000000,62300000,58500000,55900000,53400000,50800000,48300000,45200000,42200000,null]},{"b":"KAWASAKI","m":"ESTRELLA","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"KAWASAKI","m":"ESTRELLA SE","cc":250,"r":"LOW MED","f":"NON PROGRAM","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"KAWASAKI","m":"W 175 STD","cc":175,"r":"LOW MED","f":"NON PROGRAM","p":[null,27600000,25800000,24700000,23700000,22600000,21600000,20500000,19500000,null]},{"b":"KAWASAKI","m":"W 175 SE","cc":175,"r":"LOW MED","f":"NON PROGRAM","p":[null,32100000,29400000,28400000,27300000,26300000,25800000,24700000,23700000,null]},{"b":"KAWASAKI","m":"W 175 SE BLACK STYLE","cc":175,"r":"LOW MED","f":"NON PROGRAM","p":[null,33000000,30400000,29400000,null,null,null,null,null,null]},{"b":"KAWASAKI","m":"W 175 CAFE","cc":175,"r":"LOW MED","f":"NON PROGRAM","p":[null,33000000,30500000,29500000,28500000,27500000,26400000,25900000,null,null]},{"b":"KAWASAKI","m":"W 175 TR","cc":175,"r":"LOW MED","f":"VESPA","p":[null,29100000,26600000,26100000,25000000,24000000,22900000,21900000,null,null]},{"b":"KAWASAKI","m":"W 175 TR SE","cc":175,"r":"LOW MED","f":"VESPA","p":[null,31100000,29000000,28000000,26900000,25900000,25400000,24300000,null,null]},{"b":"KAWASAKI","m":"W 175 ABS","cc":175,"r":"LOW MED","f":"VESPA","p":[35400000,null,null,null,null,null,null,null,null,null]},{"b":"KAWASAKI","m":"W 175 STREET ABS","cc":175,"r":"LOW MED","f":"VESPA","p":[35800000,null,null,null,null,null,null,null,null,null]},{"b":"KAWASAKI","m":"W 250","cc":250,"r":"LOW MED","f":"VESPA","p":[null,null,null,null,54000000,51500000,48900000,45900000,42800000,null]},{"b":"KAWASAKI","m":"W 250 SE","cc":250,"r":"LOW MED","f":"VESPA","p":[null,null,null,null,54900000,52400000,49800000,46800000,43700000,null]},{"b":"SUZUKI","m":"NEW SATRIA F150 FI","cc":150,"r":"LOW","f":"VESPA","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"SUZUKI","m":"ALL NEW SATRIA F150","cc":150,"r":"LOW","f":"VESPA","p":[22500000,19600000,18100000,17100000,16000000,15000000,13900000,12900000,11800000,null]},{"b":"SUZUKI","m":"SATRIA PRO","cc":150,"r":"LOW","f":"VESPA","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"SUZUKI","m":"GSX - R150 SHUTTRDKE","cc":150,"r":"LOW","f":"VESPA","p":[null,null,null,null,18100000,17100000,16000000,15000000,13900000,null]},{"b":"SUZUKI","m":"GSX R150 KEYLESS","cc":150,"r":"LOW","f":"VESPA","p":[25800000,22500000,20800000,19800000,18700000,17700000,16600000,15600000,14500000,null]},{"b":"SUZUKI","m":"GSX-R 150 ABS","cc":150,"r":"LOW","f":"VESPA","p":[null,null,null,null,null,null,null,null,null,null]},{"b":"SUZUKI","m":"GSX S 150","cc":150,"r":"LOW","f":"VESPA","p":[null,null,null,null,16000000,15000000,13900000,12900000,11800000,null]},{"b":"SUZUKI","m":"GSX-S 150 KEYLESS","cc":150,"r":"LOW","f":"VESPA","p":[22800000,19900000,18400000,17400000,16300000,15300000,14200000,13200000,12100000,null]},{"b":"SUZUKI","m":"GSX 150 BANDIT","cc":150,"r":"LOW","f":"VESPA","p":[null,null,null,null,15700000,14700000,13600000,12600000,11500000,null]},{"b":"VESPA","m":"LX 125 IGET","cc":125,"r":"LOW","f":"VESPA","p":[null,43700000,42700000,40600000,37900000,36800000,35800000,32700000,29600000,null]},{"b":"VESPA","m":"LX125 IGET MSTRPIECE","cc":125,"r":"LOW","f":"VESPA","p":[null,null,null,null,null,null,null,28800000,26200000,null]},{"b":"VESPA","m":"NEW LX 150 I-GET","cc":150,"r":"LOW","f":"VESPA","p":[45400000,43000000,null,null,null,null,null,null,null,null]},{"b":"VESPA","m":"S 125 CC I-GET","cc":125,"r":"LOW","f":"VESPA","p":[null,null,42700000,40600000,38000000,36900000,35900000,32800000,29700000,null]},{"b":"VESPA","m":"S125 IGET MSTRPIECE","cc":125,"r":"LOW","f":"VESPA","p":[null,null,null,null,null,null,null,29400000,26300000,null]},{"b":"VESPA","m":"PRIMAVERA I-GET 150","cc":150,"r":"LOW","f":"VESPA","p":[null,null,null,null,null,null,null,28000000,27100000,null]},{"b":"VESPA","m":"PRIMAVERA IGET150ABS","cc":150,"r":"LOW","f":"VESPA","p":[53400000,51900000,49800000,47100000,45500000,44500000,43500000,40800000,37800000,null]},{"b":"VESPA","m":"N PRIMAVERA S150 ABS","cc":150,"r":"LOW","f":"VESPA","p":[55700000,54200000,52200000,49300000,47700000,46700000,45600000,42600000,null,null]},{"b":"VESPA","m":"PRIMAVERA 150 I GET MASTERPIECE","cc":150,"r":"LOW","f":"VESPA","p":[null,null,null,null,null,null,null,33700000,30600000,null]},{"b":"VESPA","m":"SPRINT 150 3V I-GET","cc":150,"r":"LOW","f":"VESPA","p":[null,null,null,null,null,null,null,26900000,24300000,null]},{"b":"VESPA","m":"SPRINT 150 I-GET ABS","cc":150,"r":"LOW","f":"VESPA","p":[56800000,54700000,53600000,50700000,48500000,47500000,46500000,43400000,40700000,null]},{"b":"VESPA","m":"SPRINT S150 IGET ABS","cc":150,"r":"LOW","f":"VESPA","p":[59100000,57100000,55900000,53000000,50600000,49600000,48600000,45500000,null,null]},{"b":"VESPA","m":"SPRINT150IGET MSTRPC","cc":150,"r":"LOW","f":"VESPA","p":[null,null,null,null,null,null,null,35800000,32700000,null]},{"b":"VESPA","m":"SPRINT TECH","cc":150,"r":"LOW","f":"VESPA","p":[63800000,60300000,null,null,null,null,null,null,null,null]},{"b":"VESPA","m":"GTS I-GET 150","cc":150,"r":"LOW","f":"VESPA","p":[null,null,null,null,null,null,null,28600000,26000000,null]},{"b":"VESPA","m":"GTS SPR 150 IGET ABS","cc":150,"r":"LOW","f":"VESPA","p":[68300000,67600000,63200000,59500000,55300000,52800000,50200000,47200000,null,null]},{"b":"VESPA","m":"GTS MASTERPIECE","cc":150,"r":"LOW","f":"VESPA","p":[null,null,null,null,null,null,null,37000000,33900000,null]},{"b":"VESPA","m":"GTS CLASIC 150 I GET ABS","cc":150,"r":"LOW","f":"VESPA","p":[68300000,64300000,60400000,57900000,null,null,null,null,null,null]},{"b":"VESPA","m":"GTS SUPER SPORT 150 I GET ABS","cc":150,"r":"LOW","f":"VESPA","p":[72700000,68500000,64300000,61800000,null,null,null,null,null,null]},{"b":"VESPA","m":"MEDLEY 150 ABS I GET","cc":150,"r":"LOW","f":"VESPA","p":[null,null,39800000,37200000,34700000,32100000,29500000,26400000,23800000,null]},{"b":"VESPA","m":"MEDLEY 150ABS S IGET","cc":150,"r":"LOW","f":"VESPA","p":[null,null,48100000,45500000,43000000,40800000,38300000,35200000,32100000,null]},{"b":"VESPA","m":"VESPA LXV 150 3V IE","cc":150,"r":"LOW","f":"VESPA","p":[null,null,null,null,null,null,null,28100000,27000000,null]}];
+
+var state = { q:"", brand:"SEMUA", risk:"SEMUA", year:2026, sort:"name" };
+
+var grid = document.getElementById('grid');
+var emptyEl = document.getElementById('empty');
+var countEl = document.getElementById('resultCount');
+var searchEl = document.getElementById('search');
+var clearBtn = document.getElementById('clearSearch');
+var yearSel = document.getElementById('yearSel');
+var sortSel = document.getElementById('sortSel');
+
+document.getElementById('statModels').textContent = DATA.length;
+
+function fmt(n){ return "Rp " + n.toLocaleString('id-ID'); }
+function priceFor(item, year){ return item.p[YEARS.indexOf(year)]; }
+
+function availableYears(item){
+  var out = [];
+  for (var i=0;i<YEARS.length;i++){ if (item.p[i]) out.push({y:YEARS[i], v:item.p[i]}); }
+  return out;
+}
+
+/* ---------- year select ---------- */
+YEARS.forEach(function(y){
+  var o = document.createElement('option');
+  o.value = y; o.textContent = y;
+  if (y === state.year) o.selected = true;
+  yearSel.appendChild(o);
+});
+
+/* ---------- brand chips ---------- */
+var brandCounts = {};
+DATA.forEach(function(d){ brandCounts[d.b] = (brandCounts[d.b]||0)+1; });
+var brands = ["SEMUA"].concat(Object.keys(brandCounts).sort(function(a,b){ return brandCounts[b]-brandCounts[a]; }));
+var brandChipsEl = document.getElementById('brandChips');
+brands.forEach(function(b){
+  var btn = document.createElement('button');
+  btn.className = 'chip'; btn.type = 'button';
+  btn.setAttribute('aria-pressed', b === state.brand ? 'true' : 'false');
+  btn.innerHTML = (b === 'SEMUA' ? 'Semua merk' : b) + '<span class="cnt">' + (b==='SEMUA' ? DATA.length : brandCounts[b]) + '</span>';
+  btn.addEventListener('click', function(){
+    state.brand = b;
+    var all = brandChipsEl.querySelectorAll('.chip');
+    for (var i=0;i<all.length;i++) all[i].setAttribute('aria-pressed','false');
+    btn.setAttribute('aria-pressed','true');
+    render();
+  });
+  brandChipsEl.appendChild(btn);
+});
+
+/* ---------- risk chips ---------- */
+var risks = [["SEMUA","Semua"],["LOW","Low"],["LOW MED","Low–Med"]];
+var riskChipsEl = document.getElementById('riskChips');
+risks.forEach(function(pair){
+  var btn = document.createElement('button');
+  btn.className = 'chip'; btn.type = 'button';
+  btn.textContent = pair[1];
+  btn.setAttribute('aria-pressed', pair[0] === state.risk ? 'true' : 'false');
+  btn.addEventListener('click', function(){
+    state.risk = pair[0];
+    var all = riskChipsEl.querySelectorAll('.chip');
+    for (var i=0;i<all.length;i++) all[i].setAttribute('aria-pressed','false');
+    btn.setAttribute('aria-pressed','true');
+    render();
+  });
+  riskChipsEl.appendChild(btn);
+});
+
+/* ---------- events ---------- */
+searchEl.addEventListener('input', function(){
+  state.q = searchEl.value.trim().toLowerCase();
+  clearBtn.style.display = searchEl.value ? 'block' : 'none';
+  render();
+});
+clearBtn.addEventListener('click', function(){
+  searchEl.value = ''; state.q = '';
+  clearBtn.style.display = 'none';
+  searchEl.focus(); render();
+});
+yearSel.addEventListener('change', function(){ state.year = parseInt(yearSel.value,10); render(); });
+sortSel.addEventListener('change', function(){ state.sort = sortSel.value; render(); });
+
+grid.addEventListener('click', function(e){
+  var simBtn = e.target.closest('.sim-btn');
+  if (simBtn && !simBtn.disabled){
+    openSim(parseInt(simBtn.getAttribute('data-i'), 10));
+    return;
+  }
+  var btn = e.target.closest('.toggle-btn');
+  if (!btn) return;
+  var card = btn.closest('.card');
+  var open = card.classList.toggle('open');
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  btn.querySelector('.lbl').textContent = open ? 'Sembunyikan rincian' : 'Semua tahun';
+});
+
+/* ---------- render ---------- */
+function filtered(){
+  var list = DATA.filter(function(d){
+    if (state.brand !== 'SEMUA' && d.b !== state.brand) return false;
+    if (state.risk !== 'SEMUA' && d.r !== state.risk) return false;
+    if (state.q && (d.b + ' ' + d.m).toLowerCase().indexOf(state.q) === -1) return false;
+    return true;
+  });
+  if (state.sort === 'name'){
+    list.sort(function(a,b){ return a.m.localeCompare(b.m) || a.b.localeCompare(b.b); });
+  } else {
+    var dir = state.sort === 'high' ? -1 : 1;
+    list.sort(function(a,b){
+      var pa = priceFor(a, state.year), pb = priceFor(b, state.year);
+      if (pa && pb) return (pa - pb) * dir;
+      if (pa) return -1;
+      if (pb) return 1;
+      return a.m.localeCompare(b.m);
+    });
+  }
+  return list;
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function cardHTML(d){
+  var p = priceFor(d, state.year);
+  var avail = availableYears(d);
+  var rangeTxt = '';
+  if (avail.length > 1){
+    var vals = avail.map(function(a){ return a.v; });
+    rangeTxt = '<div class="range-line">Kisaran semua tahun: <span class="mono">' + fmt(Math.min.apply(null, vals)) + ' – ' + fmt(Math.max.apply(null, vals)) + '</span></div>';
+  } else if (avail.length === 1){
+    rangeTxt = '<div class="range-line">Harga hanya tersedia untuk tahun ' + avail[0].y + '</div>';
+  }
+  var rows = YEARS.map(function(y){
+    var v = priceFor(d, y);
+    var sel = y === state.year ? ' class="sel"' : '';
+    return '<tr' + sel + '><th>' + y + '</th><td class="mono' + (v ? '' : ' na') + '">' + (v ? fmt(v) : 'Tidak tersedia') + '</td></tr>';
+  }).join('');
+  var riskClass = d.r === 'LOW MED' ? 'lowmed' : 'low';
+  var riskLabel = d.r === 'LOW MED' ? 'Risiko Low–Med' : 'Risiko Low';
+  return '<article class="card">' +
+    '<div class="card-top"><div><div class="brand-tag">' + esc(d.b) + '</div>' +
+    '<div class="model">' + esc(d.m) + '</div></div>' +
+    '<span class="badge ' + riskClass + '">' + riskLabel + '</span></div>' +
+    '<div class="meta"><span>Mesin <b>' + (d.cc ? d.cc + ' cc' : '–') + '</b></span>' +
+    (d.f ? '<span>Grup <b>' + esc(d.f) + '</b></span>' : '') +
+    '<span>Tersedia <b>' + avail.length + ' tahun</b></span></div>' +
+    '<div class="price-block"><div class="price-year">Harga MRP ' + state.year + '</div>' +
+    (p ? '<div class="price mono">' + fmt(p) + '</div>'
+        : '<div class="price na">Tidak tersedia untuk tahun ' + state.year + '</div>') +
+    rangeTxt + '</div>' +
+    '<div class="card-actions"><button class="toggle-btn" type="button" aria-expanded="false"><span class="lbl">Semua tahun</span><span class="arrow">▾</span></button>' +
+    (avail.length
+      ? '<button class="sim-btn" type="button" data-i="' + DATA.indexOf(d) + '">Simulasi Kredit</button>'
+      : '<button class="sim-btn" type="button" disabled title="Tidak ada harga MRP untuk model ini">Simulasi Kredit</button>') +
+    '</div>' +
+    '<div class="detail"><table>' + rows + '</table></div>' +
+    '</article>';
+}
+
+function render(){
+  var list = filtered();
+  countEl.textContent = 'Menampilkan ' + list.length + ' dari ' + DATA.length + ' model — tahun ' + state.year;
+  emptyEl.style.display = list.length ? 'none' : 'block';
+  grid.innerHTML = list.map(cardHTML).join('');
+}
+
+    /* ---------- simulasi kredit (struktur Modul SMAC Jawa Barat) ---------- */
+var ADMIN_FEE = 1200000, LAIN_FEE = 500000;
+var BUDGET_PROG = 200000, POTONGAN_MAX = 400000;
+var TENOR_N = [11, 17, 23, 29, 33, 35];
+var TENOR_INS = [1.8, 3.33, 3.33, 4.68, 4.68, 4.68];
+/* Bunga nominal per tahun dari tabel Modul SMAC (Sheet1 BH3:BM15):
+   baris = tahun kendaraan, kolom = tenor 11/17/23/29/33/35.
+   Motor makin tua, bunganya makin tinggi. */
+var RATES = {
+  2026:[38,37,36,35,34,34], 2025:[38,37,36,35,34,34],
+  2024:[38,37,36,35,35,35], 2023:[38,37,36,35,35,35],
+  2022:[39,38,37,36,36,35], 2021:[40,39,38,37,37,35],
+  2020:[40,39,38,37,37,35], 2019:[40,39,38,37,37,36],
+  2018:[41,40,39,38,38,36], 2017:[42,41,40,39,39,37]
+};
+function tenorObj(year, n){
+  var i = TENOR_N.indexOf(n);
+  var row = RATES[year] || (year > 2026 ? RATES[2026] : RATES[2017]);
+  return { n:n, rate:row[i], ins:TENOR_INS[i] };
+}
+function fidusiaFor(mrp){ return mrp < 50000000 ? 115000 : 165000; }
+/* Maksimal pencairan rumus Modul: MRP − ROUNDUP(DP nett min % × MRP + fidusia,
+   per Rp 100.000) − Rp 400.000. DP nett min: Rumah Milik Low 10% / Low–Med 15%;
+   Selain Rumah Milik Low 15% / Low–Med 20%. */
+function maxCairFor(mrp, item){
+  var pct = sim.status === 'MILIK'
+    ? (item.r === 'LOW MED' ? 0.15 : 0.10)
+    : (item.r === 'LOW MED' ? 0.20 : 0.15);
+  var v = mrp - Math.ceil((mrp * pct + fidusiaFor(mrp)) / 100000) * 100000 - POTONGAN_MAX;
+  return v < 0 ? 0 : v;
+}
+var sim = { item:null, year:2026, dp:0, tenor:23, status:'SELAIN' };
+var simOverlay = document.getElementById('simOverlay');
+var simYearSel = document.getElementById('simYear');
+var simDpInput = document.getElementById('simDp');
+var simDpRange = document.getElementById('simDpRange');
+var simCairInput = document.getElementById('simCairInput');
+
+function pctTxt(x){ return String(x).replace('.', ',') + '%'; }
+
+function simCalcFor(mrp, dp, t){
+  var ins = Math.round(mrp * t.ins / 100);
+  var fid = fidusiaFor(mrp);
+  var cair = mrp - dp;
+  var pokok = cair + ADMIN_FEE + fid + ins + LAIN_FEE;
+  var r = t.rate / 100 / 12;
+  var pmt = pokok * r / (1 - Math.pow(1 + r, -t.n));
+  /* Modul memakai ROUNDUP(PMT(...), -3): bulatkan ke atas per Rp 1.000. */
+  return { ins:ins, fid:fid, cair:cair, pokok:pokok, angs:Math.ceil(pmt / 1000) * 1000 };
+}
+
+function openSim(idx){
+  var item = DATA[idx];
+  var avail = availableYears(item);
+  if (!avail.length) return;
+  sim.item = item;
+  sim.year = priceFor(item, state.year) ? state.year : avail[0].y;
+  sim.tenor = 23;
+  var mrp = priceFor(item, sim.year);
+  sim.dp = mrp - maxCairFor(mrp, item);
+  simYearSel.innerHTML = '';
+  avail.forEach(function(a){
+    var o = document.createElement('option');
+    o.value = a.y; o.textContent = a.y;
+    if (a.y === sim.year) o.selected = true;
+    simYearSel.appendChild(o);
+  });
+  document.getElementById('simBrand').textContent = item.b;
+  document.getElementById('simTitle').textContent = item.m;
+  document.getElementById('simMeta').textContent = 'Risiko ' + (item.r === 'LOW MED' ? 'Low–Med' : 'Low') + (item.cc ? ' · ' + item.cc + ' cc' : '') + ' · Struktur kredit Modul SMAC Jawa Barat';
+  simOverlay.hidden = false;
+  document.body.style.overflow = 'hidden';
+  renderSim();
+  document.getElementById('simClose').focus();
+}
+
+function closeSim(){
+  simOverlay.hidden = true;
+  document.body.style.overflow = '';
+}
+
+function renderSim(){
+  var mrp = priceFor(sim.item, sim.year);
+  var maxCair = maxCairFor(mrp, sim.item);
+  var minDp = mrp - maxCair;
+  var maxDp = Math.floor(mrp * 0.9);
+  var dpUsed = sim.dp;
+  var warn = document.getElementById('simDpWarn');
+  if (dpUsed < minDp){
+    dpUsed = minDp;
+    warn.textContent = 'DP di bawah minimum untuk status ini — hitungan memakai DP minimum ' + fmt(minDp) + ' (pencairan maksimal).';
+    warn.style.display = 'block';
+  } else { warn.style.display = 'none'; }
+  if (dpUsed > maxDp) dpUsed = maxDp;
+  document.getElementById('simMrp').textContent = fmt(mrp);
+  if (document.activeElement !== simDpInput) simDpInput.value = dpUsed.toLocaleString('id-ID');
+  document.getElementById('simDpPct').textContent = pctTxt(Math.round(dpUsed / mrp * 1000) / 10);
+  var minPct = Math.ceil(minDp / mrp * 100);
+  simDpRange.min = minPct;
+  simDpRange.value = Math.min(60, Math.max(minPct, Math.round(dpUsed / mrp * 100)));
+  document.getElementById('simDpHint').textContent = 'DP minimum untuk status ini (pencairan maksimal ' + fmt(maxCair) + ') = ' + fmt(minDp) + '. Pencairan = MRP − DP = ' + fmt(mrp - dpUsed) + '.';
+  var t = tenorObj(sim.year, sim.tenor);
+  var c = simCalcFor(mrp, dpUsed, t);
+  var rows = [
+    ['Harga MRP ' + sim.year, fmt(mrp), false],
+    ['Uang muka (DP)', '− ' + fmt(dpUsed), false],
+    ['Pencairan', fmt(c.cair), false],
+    ['Biaya admin', fmt(ADMIN_FEE), false],
+    ['Biaya fidusia', fmt(c.fid), false],
+    ['Asuransi (' + pctTxt(t.ins) + ' × MRP)', fmt(c.ins), false],
+    ['Biaya lain-lain', fmt(LAIN_FEE), false],
+    ['Pokok hutang', fmt(c.pokok), true]
+  ];
+  document.getElementById('simBreakdown').innerHTML = rows.map(function(rw){
+    return '<div class="sim-row' + (rw[2] ? ' total' : '') + '"><span>' + rw[0] + '</span><b class="mono">' + rw[1] + '</b></div>';
+  }).join('');
+  /* Cair ke Showroom = Pencairan + Budget Program Rp 200.000, persis modul:
+     Beat CBS 2024 cair ke showroom Rp 14.100.000 − Rp 200.000 = pencairan
+     maksimal Rp 13.900.000. Maksimal cair ke showroom juga maksimal
+     pencairan + Rp 200.000. Pokok hutang dan angsuran dihitung dari pencairan. */
+  if (document.activeElement !== simCairInput) simCairInput.value = c.cair.toLocaleString('id-ID');
+  var cairRows = [
+    ['Pencairan (MRP − DP)', fmt(c.cair), true],
+    ['Budget Program SMAC', '+ ' + fmt(BUDGET_PROG), false],
+    ['Cair ke Showroom', fmt(c.cair + BUDGET_PROG), false],
+    ['Maksimal pencairan', fmt(maxCair), false],
+    ['Maksimal cair ke showroom', fmt(maxCair + BUDGET_PROG), false]
+  ];
+  document.getElementById('simCair').innerHTML = cairRows.map(function(rw){
+    return '<div class="sim-row' + (rw[2] ? ' hl' : '') + '"><span>' + rw[0] + '</span><b class="mono">' + rw[1] + '</b></div>';
+  }).join('');
+  document.getElementById('simCairWarn').style.display = c.cair > maxCair ? 'block' : 'none';
+  document.getElementById('stSelain').setAttribute('aria-pressed', sim.status === 'SELAIN' ? 'true' : 'false');
+  document.getElementById('stMilik').setAttribute('aria-pressed', sim.status === 'MILIK' ? 'true' : 'false');
+  document.getElementById('simAngs').innerHTML =
+    '<div><span class="lab">Angsuran · tenor ' + t.n + ' bulan</span><span class="big mono">' + fmt(c.angs) + '</span><span class="per">per bulan</span></div>' +
+    '<div class="right"><span class="lab">Total angsuran</span><span class="mid mono">' + fmt(c.angs * t.n) + '</span><span class="per">' + t.n + ' × angsuran</span></div>';
+  document.getElementById('simTableBody').innerHTML = TENOR_N.map(function(n){
+    var tt = tenorObj(sim.year, n);
+    var cc = simCalcFor(mrp, dpUsed, tt);
+    return '<tr data-tenor="' + tt.n + '"' + (tt.n === sim.tenor ? ' class="sel"' : '') + '><td>' + tt.n + ' bln</td><td>' + pctTxt(tt.rate) + '</td><td class="num mono">' + fmt(cc.angs) + '</td><td class="num mono">' + fmt(cc.angs * tt.n) + '</td></tr>';
+  }).join('');
+}
+
+document.getElementById('simClose').addEventListener('click', closeSim);
+document.getElementById('stSelain').addEventListener('click', function(){ sim.status = 'SELAIN'; renderSim(); });
+document.getElementById('stMilik').addEventListener('click', function(){ sim.status = 'MILIK'; renderSim(); });
+simOverlay.addEventListener('click', function(e){ if (e.target === simOverlay) closeSim(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !simOverlay.hidden) closeSim(); });
+simYearSel.addEventListener('change', function(){
+  sim.year = parseInt(simYearSel.value, 10);
+  var mrp = priceFor(sim.item, sim.year);
+  sim.dp = mrp - maxCairFor(mrp, sim.item);
+  renderSim();
+});
+simCairInput.addEventListener('input', function(){
+  var digits = simCairInput.value.replace(/[^0-9]/g, '');
+  if (!digits) return;
+  var mrp = priceFor(sim.item, sim.year);
+  /* Kolom ini mengisi pencairan langsung; DP menyesuaikan. */
+  var dp = mrp - parseInt(digits, 10);
+  if (dp < 0) dp = 0;
+  if (dp > mrp) dp = mrp;
+  sim.dp = dp;
+  renderSim();
+});
+simCairInput.addEventListener('blur', function(){ renderSim(); });
+simDpInput.addEventListener('input', function(){
+  var digits = simDpInput.value.replace(/[^0-9]/g, '');
+  sim.dp = digits ? parseInt(digits, 10) : 0;
+  renderSim();
+});
+simDpInput.addEventListener('blur', function(){ renderSim(); });
+simDpRange.addEventListener('input', function(){
+  var mrp = priceFor(sim.item, sim.year);
+  sim.dp = Math.round(mrp * parseInt(simDpRange.value, 10) / 100 / 1000) * 1000;
+  renderSim();
+});
+document.getElementById('simTableBody').addEventListener('click', function(e){
+  var tr = e.target.closest('tr[data-tenor]');
+  if (!tr) return;
+  sim.tenor = parseInt(tr.getAttribute('data-tenor'), 10);
+  renderSim();
+});
+
+render();
+</script>
+</body>
+</html>
