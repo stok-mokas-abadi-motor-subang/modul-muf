@@ -348,7 +348,7 @@
       </div>
       <div class="dp-block">
         <div class="field">
-          <label for="simDp">Uang muka (DP)</label>
+          <label for="simDp">Uang muka (DP gross)</label>
           <div class="dp-row">
             <input id="simDp" type="text" inputmode="numeric" autocomplete="off">
             <span class="dp-pct mono" id="simDpPct"></span>
@@ -373,7 +373,7 @@
           <span class="dp-pct mono">Rp</span>
         </div>
       </div>
-      <div class="sim-hint">Isi pencairan yang diinginkan, DP otomatis menyesuaikan (pencairan = MRP − DP). Cair ke Showroom = pencairan ditambah Budget Program Rp 200.000 — jadi kalau dihitung dari sisi cair ke showroom, pencairan = cair ke showroom − Rp 200.000.</div>
+      <div class="sim-hint">Isi pencairan yang diinginkan, DP gross otomatis menyesuaikan persis rumus modul (pencairan = MRP − DP gross − Rp 300.000). Cair ke Showroom = pencairan ditambah Budget Program Rp 200.000 — jadi kalau dihitung dari sisi cair ke showroom, pencairan = cair ke showroom − Rp 200.000.</div>
       <div class="sim-rows" id="simCair" style="margin-top:10px"></div>
       <div class="sim-warn" id="simCairWarn">Pencairan saat ini di atas batas maksimal pencairan untuk status ini — di modul muncul peringatan “CEK LAGI!! KETINGGIAN..”.</div>
       <div class="sim-sec-title">Rincian pokok hutang</div>
@@ -384,14 +384,14 @@
         <thead><tr><th>Tenor</th><th>Bunga/thn</th><th class="num">Angsuran/bln</th><th class="num">Total bayar</th></tr></thead>
         <tbody id="simTableBody"></tbody>
       </table>
-      <p class="sim-note">Estimasi mengikuti struktur Modul SMAC Jawa Barat: pokok hutang = pencairan + biaya admin Rp 1.200.000 + fidusia (Rp 115.000, atau Rp 165.000 bila MRP ≥ Rp 50 juta) + asuransi sesuai tenor + biaya lain-lain Rp 500.000. Cair ke Showroom = pencairan ditambah Budget Program SMAC Rp 200.000, dan maksimal cair ke showroom = maksimal pencairan ditambah Rp 200.000 yang sama; pokok hutang dan angsuran tetap dihitung dari pencairan. Maksimal pencairan = MRP dikurangi DP nett minimum (10–20% dari MRP tergantung status kepemilikan rumah dan kategori risiko, ditambah fidusia, dibulatkan ke atas per Rp 100.000) lalu dikurangi Rp 400.000, mengikuti rumus modul yang sama. Bunga memakai tabel modul per tahun kendaraan dan tenor — motor tahun lebih tua bunganya lebih tinggi. Angsuran dihitung dengan rumus anuitas (PMT) dan dibulatkan ke atas per Rp 1.000, sama seperti di modul. Angka final mengikuti persetujuan leasing dan dapat berbeda dari simulasi ini.</p>
+      <p class="sim-note">Estimasi mengikuti struktur Modul SMAC Jawa Barat: pokok hutang = MRP − DP nett + biaya admin Rp 1.200.000 + asuransi sesuai tenor + Rp 100.000, dengan DP nett = DP gross − Rp 100.000 − fidusia (Rp 115.000, atau Rp 165.000 bila MRP ≥ Rp 50 juta) dan pencairan = MRP − DP gross − Rp 300.000. Cair ke Showroom = pencairan ditambah Budget Program SMAC Rp 200.000, dan maksimal cair ke showroom = maksimal pencairan ditambah Rp 200.000 yang sama; pokok hutang dan angsuran tetap dihitung dari pencairan. Maksimal pencairan = MRP dikurangi DP nett minimum (10–20% dari MRP tergantung status kepemilikan rumah dan kategori risiko, ditambah fidusia, dibulatkan ke atas per Rp 100.000) lalu dikurangi Rp 400.000, mengikuti rumus modul yang sama. Bunga memakai tabel modul per tahun kendaraan dan tenor — motor tahun lebih tua bunganya lebih tinggi. Angsuran dihitung dengan rumus anuitas (PMT) dan dibulatkan ke atas per Rp 1.000, sama seperti di modul. Angka final mengikuti persetujuan leasing dan dapat berbeda dari simulasi ini.</p>
     </div>
   </div>
 </div>
 
 <footer>
   <div class="src">
-    <p><b>Sumber data:</b> file MODUL_JABAR_NOVEMBER_26__NONKS.xlsx — Modul SMAC Jawa Barat, masa berlaku 1 November sampai 31 Desember 2026. Harga tampil persis seperti di file; tahun yang di file bernilai 0, kosong, atau error ditampilkan sebagai <b>tidak tersedia</b>. Simulasi kredit bersifat estimasi dari struktur modul yang sama: DP nett minimum 10–20% dari MRP tergantung status kepemilikan rumah dan kategori risiko, admin Rp 1.200.000, fidusia Rp 115.000 (Rp 165.000 bila MRP ≥ Rp 50 juta), asuransi sesuai tenor, biaya lain-lain Rp 500.000, dan bunga per tahun kendaraan sesuai tabel modul.</p>
+    <p><b>Sumber data:</b> file MODUL_JABAR_NOVEMBER_26__NONKS.xlsx — Modul SMAC Jawa Barat, masa berlaku 1 November sampai 31 Desember 2026. Harga tampil persis seperti di file; tahun yang di file bernilai 0, kosong, atau error ditampilkan sebagai <b>tidak tersedia</b>. Simulasi kredit bersifat estimasi dari struktur modul yang sama: DP nett minimum 10–20% dari MRP tergantung status kepemilikan rumah dan kategori risiko, admin Rp 1.200.000, fidusia Rp 115.000 (Rp 165.000 bila MRP ≥ Rp 50 juta), asuransi 1,8% (tenor 11), 3,33% (tenor 17/23), atau 4,68% (tenor 29/33/35) dari MRP, dan bunga per tahun kendaraan sesuai tabel modul.</p>
   </div>
 </footer>
 
@@ -566,7 +566,7 @@ function render(){
 }
 
     /* ---------- simulasi kredit (struktur Modul SMAC Jawa Barat) ---------- */
-var ADMIN_FEE = 1200000, LAIN_FEE = 500000;
+var ADMIN_FEE = 1200000, PENYESUAIAN_PH = 100000, SELISIH_DP_CAIR = 300000;
 var BUDGET_PROG = 200000, POTONGAN_MAX = 400000;
 var TENOR_N = [11, 17, 23, 29, 33, 35];
 var TENOR_INS = [1.8, 3.33, 3.33, 4.68, 4.68, 4.68];
@@ -606,14 +606,20 @@ var simCairInput = document.getElementById('simCairInput');
 function pctTxt(x){ return String(x).replace('.', ',') + '%'; }
 
 function simCalcFor(mrp, dp, t){
-  var ins = Math.round(mrp * t.ins / 100);
+  /* Persis Sheet1 file modul: DP gross (Modul!H23) -> DP nett =
+     DP gross - 100.000 - fidusia; pencairan = MRP - DP gross - 300.000;
+     pokok hutang (AA22:AA27) = MRP - DP nett + admin + asuransi + 100.000.
+     Asuransi yang masuk pokok adalah baris 17 tabel modul:
+     1,8% / 3,33% / 3,33% / 4,68% / 4,68% / 4,68% dari MRP. */
+  var ins = mrp * t.ins / 100;
   var fid = fidusiaFor(mrp);
-  var cair = mrp - dp;
-  var pokok = cair + ADMIN_FEE + fid + ins + LAIN_FEE;
+  var cair = mrp - dp - SELISIH_DP_CAIR;
+  var dpNett = dp - PENYESUAIAN_PH - fid;
+  var pokok = mrp - dpNett + ADMIN_FEE + ins + PENYESUAIAN_PH;
   var r = t.rate / 100 / 12;
   var pmt = pokok * r / (1 - Math.pow(1 + r, -t.n));
   /* Modul memakai ROUNDUP(PMT(...), -3): bulatkan ke atas per Rp 1.000. */
-  return { ins:ins, fid:fid, cair:cair, pokok:pokok, angs:Math.ceil(pmt / 1000) * 1000 };
+  return { ins:ins, fid:fid, cair:cair, dpNett:dpNett, pokok:pokok, angs:Math.ceil(pmt / 1000) * 1000 };
 }
 
 function openSim(idx){
@@ -624,7 +630,7 @@ function openSim(idx){
   sim.year = priceFor(item, state.year) ? state.year : avail[0].y;
   sim.tenor = 23;
   var mrp = priceFor(item, sim.year);
-  sim.dp = mrp - maxCairFor(mrp, item);
+  sim.dp = mrp - maxCairFor(mrp, item) - SELISIH_DP_CAIR;
   simYearSel.innerHTML = '';
   avail.forEach(function(a){
     var o = document.createElement('option');
@@ -649,13 +655,13 @@ function closeSim(){
 function renderSim(){
   var mrp = priceFor(sim.item, sim.year);
   var maxCair = maxCairFor(mrp, sim.item);
-  var minDp = mrp - maxCair;
-  var maxDp = Math.floor(mrp * 0.9);
+  var minDp = mrp - maxCair - SELISIH_DP_CAIR;
+  var maxDp = mrp - SELISIH_DP_CAIR;
   var dpUsed = sim.dp;
   var warn = document.getElementById('simDpWarn');
   if (dpUsed < minDp){
     dpUsed = minDp;
-    warn.textContent = 'DP di bawah minimum untuk status ini — hitungan memakai DP minimum ' + fmt(minDp) + ' (pencairan maksimal).';
+    warn.textContent = 'DP gross di bawah minimum untuk status ini — hitungan memakai DP gross minimum ' + fmt(minDp) + ' (pencairan maksimal).';
     warn.style.display = 'block';
   } else { warn.style.display = 'none'; }
   if (dpUsed > maxDp) dpUsed = maxDp;
@@ -665,17 +671,16 @@ function renderSim(){
   var minPct = Math.ceil(minDp / mrp * 100);
   simDpRange.min = minPct;
   simDpRange.value = Math.min(60, Math.max(minPct, Math.round(dpUsed / mrp * 100)));
-  document.getElementById('simDpHint').textContent = 'DP minimum untuk status ini (pencairan maksimal ' + fmt(maxCair) + ') = ' + fmt(minDp) + '. Pencairan = MRP − DP = ' + fmt(mrp - dpUsed) + '.';
+  document.getElementById('simDpHint').textContent = 'DP gross minimum untuk status ini (pencairan maksimal ' + fmt(maxCair) + ') = ' + fmt(minDp) + '. Pencairan = MRP − DP gross − Rp 300.000 = ' + fmt(mrp - dpUsed - SELISIH_DP_CAIR) + '.';
   var t = tenorObj(sim.year, sim.tenor);
   var c = simCalcFor(mrp, dpUsed, t);
   var rows = [
     ['Harga MRP ' + sim.year, fmt(mrp), false],
-    ['Uang muka (DP)', '− ' + fmt(dpUsed), false],
-    ['Pencairan', fmt(c.cair), false],
+    ['Uang muka (DP gross)', fmt(dpUsed), false],
+    ['DP nett (DP gross − Rp 100.000 − fidusia ' + fmt(c.fid) + ')', '− ' + fmt(c.dpNett), false],
     ['Biaya admin', fmt(ADMIN_FEE), false],
-    ['Biaya fidusia', fmt(c.fid), false],
     ['Asuransi (' + pctTxt(t.ins) + ' × MRP)', fmt(c.ins), false],
-    ['Biaya lain-lain', fmt(LAIN_FEE), false],
+    ['Penyesuaian rumus modul', fmt(PENYESUAIAN_PH), false],
     ['Pokok hutang', fmt(c.pokok), true]
   ];
   document.getElementById('simBreakdown').innerHTML = rows.map(function(rw){
@@ -687,7 +692,7 @@ function renderSim(){
      pencairan + Rp 200.000. Pokok hutang dan angsuran dihitung dari pencairan. */
   if (document.activeElement !== simCairInput) simCairInput.value = c.cair.toLocaleString('id-ID');
   var cairRows = [
-    ['Pencairan (MRP − DP)', fmt(c.cair), true],
+    ['Pencairan (MRP − DP gross − Rp 300.000)', fmt(c.cair), true],
     ['Budget Program SMAC', '+ ' + fmt(BUDGET_PROG), false],
     ['Cair ke Showroom', fmt(c.cair + BUDGET_PROG), false],
     ['Maksimal pencairan', fmt(maxCair), false],
@@ -717,7 +722,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !sim
 simYearSel.addEventListener('change', function(){
   sim.year = parseInt(simYearSel.value, 10);
   var mrp = priceFor(sim.item, sim.year);
-  sim.dp = mrp - maxCairFor(mrp, sim.item);
+  sim.dp = mrp - maxCairFor(mrp, sim.item) - SELISIH_DP_CAIR;
   renderSim();
 });
 simCairInput.addEventListener('input', function(){
@@ -725,9 +730,9 @@ simCairInput.addEventListener('input', function(){
   if (!digits) return;
   var mrp = priceFor(sim.item, sim.year);
   /* Kolom ini mengisi pencairan langsung; DP menyesuaikan. */
-  var dp = mrp - parseInt(digits, 10);
+  var dp = mrp - parseInt(digits, 10) - SELISIH_DP_CAIR;
   if (dp < 0) dp = 0;
-  if (dp > mrp) dp = mrp;
+  if (dp > mrp - SELISIH_DP_CAIR) dp = mrp - SELISIH_DP_CAIR;
   sim.dp = dp;
   renderSim();
 });
