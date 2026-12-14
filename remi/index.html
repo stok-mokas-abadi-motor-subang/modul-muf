@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hitung Skor Remi by Camuy</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f3d2e;color:#fff}
+  .wrap{max-width:720px;margin:0 auto;padding:16px 10px 28px}
+  h1{font-size:22px;text-align:center;margin:8px 0 4px}
+  .sub{text-align:center;opacity:.85;font-size:13px;margin-bottom:14px}
+  table{width:100%;border-collapse:collapse;background:#fff;color:#123;border-radius:12px;overflow:hidden}
+  th,td{border:1px solid #d7e2dc;padding:6px 4px;text-align:center}
+  th{background:#e8f3ee}
+  input{width:100%;border:0;text-align:center;font-size:16px;padding:6px 2px;background:transparent;color:#123}
+  input.name{font-weight:700}
+  input:focus{outline:2px solid #1b8a5a;border-radius:6px}
+  .total td{font-size:20px;font-weight:800;background:#fff7d6}
+  button{border:0;border-radius:9px;padding:10px 12px;font-size:14px;font-weight:700;cursor:pointer}
+  .potong{background:#e5484d;color:#fff;width:100%;padding:8px 2px;font-size:13px}
+  .potong:disabled{opacity:.35}
+  .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .row button{flex:1}
+  .add{background:#ffd23f;color:#123}
+  .minus{background:#fff;color:#123}
+  .reset{background:#123c2c;color:#fff;border:1px solid #ffffff55}
+  #undoBar{display:none;margin-top:10px;background:#123c2c;border:1px solid #ffffff44;border-radius:10px;padding:10px;align-items:center;gap:10px}
+  #undoBar span{flex:1;font-size:14px}
+  #undoBtn{background:#ffd23f;color:#123}
+  .lead{font-size:12px;color:#b8860b;min-height:14px}
+  footer{text-align:center;margin-top:22px;opacity:.9;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Hitung Skor Remi</h1>
+  <div class="sub">Ketuk nama buat ganti. Skor diisi ke bawah, boleh minus.</div>
+  <table id="tbl"></table>
+  <div id="undoBar"><span id="undoText"></span><button id="undoBtn" type="button">Urungkan</button></div>
+  <div class="row">
+    <button class="add" id="addRound" type="button">+ Tambah Putaran</button>
+    <button class="minus" id="toggleMinus" type="button">± Minus</button>
+    <button class="reset" id="resetBtn" type="button">Reset</button>
+  </div>
+  <footer>by Camuy</footer>
+</div>
+<script>
+var KEY = 'hitung-skor-remi-camuy-v1';
+var state;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch(e) { state = null; }
+if (!state || !state.names || !state.rounds) {
+  state = { names:['Pemain 1','Pemain 2','Pemain 3','Pemain 4'],
+            rounds:[['','','',''],['','','',''],['','','',''],['','','',''],['','','','']] };
+}
+var lastCut = null;
+var focused = null;
+
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+function totals(){
+  var t=[0,0,0,0];
+  state.rounds.forEach(function(r){ r.forEach(function(v,i){ var n=parseInt(v,10); if(!isNaN(n)) t[i]+=n; }); });
+  return t;
+}
+function render(){
+  var t = totals();
+  var max = Math.max.apply(null, t);
+  var html = '<tr>';
+  state.names.forEach(function(n,i){
+    html += '<th><input class="name" data-name="'+i+'" value="'+n.replace(/"/g,'&quot;')+'">'
+          + '<div class="lead">'+(t[i]===max && max!==0 ? '★ Memimpin' : '')+'</div></th>';
+  });
+  html += '</tr>';
+  state.rounds.forEach(function(r,ri){
+    html += '<tr>';
+    r.forEach(function(v,pi){
+      html += '<td><input inputmode="numeric" data-r="'+ri+'" data-p="'+pi+'" value="'+v+'" placeholder="0"></td>';
+    });
+    html += '</tr>';
+  });
+  html += '<tr class="total">';
+  t.forEach(function(v){ html += '<td>'+v+'</td>'; });
+  html += '</tr><tr>';
+  t.forEach(function(v,i){
+    html += '<td><button type="button" class="potong" data-potong="'+i+'"'+(v===0?' disabled':'')+'>Potong</button></td>';
+  });
+  html += '</tr>';
+  document.getElementById('tbl').innerHTML = html;
+
+  document.querySelectorAll('[data-name]').forEach(function(el){
+    el.addEventListener('input', function(){ state.names[+el.dataset.name]=el.value; save(); });
+  });
+  document.querySelectorAll('[data-r]').forEach(function(el){
+    el.addEventListener('focus', function(){ focused = el; });
+    el.addEventListener('input', function(){
+      var v = el.value.replace(/[^0-9-]/g,'');
+      if (v.indexOf('-') > 0) v = v.replace(/-/g,'');
+      el.value = v;
+      state.rounds[+el.dataset.r][+el.dataset.p] = v;
+      save();
+      var tt = totals();
+      document.querySelectorAll('.total td').forEach(function(td,i){ td.textContent = tt[i]; });
+      document.querySelectorAll('[data-potong]').forEach(function(b,i){ b.disabled = (tt[i]===0); });
+    });
+  });
+  document.querySelectorAll('[data-potong]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var p = +btn.dataset.potong;
+      lastCut = { p:p, values: state.rounds.map(function(r){ return r[p]; }) };
+      state.rounds.forEach(function(r){ r[p]=''; });
+      save(); render();
+      document.getElementById('undoText').textContent = 'Skor ' + state.names[p] + ' dipotong jadi 0';
+      document.getElementById('undoBar').style.display = 'flex';
+    });
+  });
+}
+document.getElementById('undoBtn').addEventListener('click', function(){
+  if (!lastCut) return;
+  var p = lastCut.p;
+  lastCut.values.forEach(function(v,ri){ state.rounds[ri][p]=v; });
+  lastCut = null; save(); render();
+  document.getElementById('undoBar').style.display = 'none';
+});
+document.getElementById('addRound').addEventListener('click', function(){
+  state.rounds.push(['','','','']); save(); render();
+});
+document.getElementById('toggleMinus').addEventListener('click', function(){
+  if (!focused) { alert('Ketuk dulu kotak skornya, baru pencet ± Minus.'); return; }
+  var v = focused.value;
+  focused.value = v.charAt(0)==='-' ? v.slice(1) : ('-' + v);
+  focused.dispatchEvent(new Event('input'));
+  focused.focus();
+});
+document.getElementById('resetBtn').addEventListener('click', function(){
+  if (!confirm('Reset semua nama dan skor? Data yang tersimpan akan hilang.')) return;
+  state = { names:['Pemain 1','Pemain 2','Pemain 3','Pemain 4'],
+            rounds:[['','','',''],['','','',''],['','','',''],['','','',''],['','','','']] };
+  lastCut = null; save(); render();
+  document.getElementById('undoBar').style.display = 'none';
+});
+render();
+</script>
+</body>
+</html>
