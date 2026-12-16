@@ -141,11 +141,17 @@
     if (cur.cashOnly) {
       creditHtml = '<p class="note">Unit ini dijual cash saja, tidak bisa kredit.</p>';
     } else {
-      var rows = cur.credit.map(function(c){
-        return '<tr><td>' + rp(c.dp) + '</td><td>' + c.tenor + ' bulan</td><td>' + rp(c.installment) + '</td></tr>';
-      }).join('');
+      var mkRows = function(list){
+        return list.map(function(c){
+          return '<tr><td>' + rp(c.dp) + '</td><td>' + c.tenor + ' bulan</td><td>' + rp(c.installment) + '</td></tr>';
+        }).join('');
+      };
       creditHtml = '<h3 style="margin-top:18px;font-size:16px">Simulasi Kredit MUF</h3>' +
-        '<table><tr><th>DP</th><th>Tenor</th><th>Angsuran per bulan</th></tr>' + rows + '</table>';
+        '<table><tr><th>DP</th><th>Tenor</th><th>Angsuran per bulan</th></tr>' + mkRows(cur.credit) + '</table>';
+      if (cur.creditAdira && cur.creditAdira.length) {
+        creditHtml += '<h3 style="margin-top:18px;font-size:16px">Simulasi Kredit Adira Finance</h3>' +
+          '<table><tr><th>DP</th><th>Tenor</th><th>Angsuran per bulan</th></tr>' + mkRows(cur.creditAdira) + '</table>';
+      }
     }
     var waText = encodeURIComponent('Halo Abadi Motor, saya mau tanya stok ' + cur.name + (cur.plate ? ' plat ' + cur.plate : '') + ' harga ' + rp(cur.price) + '. Masih ada?');
     sheet.innerHTML = '<button class="close" onclick="closeDetail()">&times;</button>' +
