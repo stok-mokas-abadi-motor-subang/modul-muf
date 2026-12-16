@@ -83,14 +83,14 @@
 </footer>
 <div class="overlay" id="overlay"></div>
 <div class="sheet" id="sheet"></div>
-<script src="meta.js?v=20261216115548"></script>
-<script src="data-1.js?v=20261216115548"></script>
-<script src="data-2.js?v=20261216115548"></script>
-<script src="data-3.js?v=20261216115548"></script>
-<script src="data-4.js?v=20261216115548"></script>
-<script src="data-5.js?v=20261216115548"></script>
-<script src="data-6.js?v=20261216115548"></script>
-<script src="data-7.js?v=20261216115548"></script>
+<script src="meta.js?v=20261216115751"></script>
+<script src="data-1.js?v=20261216115751"></script>
+<script src="data-2.js?v=20261216115751"></script>
+<script src="data-3.js?v=20261216115751"></script>
+<script src="data-4.js?v=20261216115751"></script>
+<script src="data-5.js?v=20261216115751"></script>
+<script src="data-6.js?v=20261216115751"></script>
+<script src="data-7.js?v=20261216115751"></script>
 <script>
   var WA = '6281572752919';
   var unitsAll = [];
@@ -177,6 +177,7 @@
       (cur.plate ? 'Plat: <b>' + cur.plate + '</b><br>' : '') +
       (cur.km != null ? 'Kilometer: <b>' + kmf(cur.km) + '</b><br>' : '') +
       'Surat: <b>Lengkap STNK + BPKB</b><br>Lokasi: <b>Subang Kota</b></div>' +
+      (cur.description ? '<div class="spec" style="white-space:pre-line;margin-top:14px">' + cur.description + '</div>' : '') +
       creditHtml +
       '<a class="wa" href="https://wa.me/' + WA + '?text=' + waText + '" target="_blank" rel="noopener">Chat WhatsApp</a>' +
       '<p class="note">Harga nego di tempat. Simulasi kredit adalah estimasi, persetujuan akhir oleh pihak leasing.</p></div>';
