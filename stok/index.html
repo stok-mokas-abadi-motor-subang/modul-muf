@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stok Abadi Motor Subang</title>
-<meta name="description" content="Stok motor bekas Abadi Motor Subang. Surat lengkap STNK + BPKB, bisa cash dan kredit MUF.">
+<meta name="description" content="Stok motor bekas Abadi Motor Subang. Surat lengkap STNK + BPKB, bisa cash dan kredit MUF serta Adira Finance.">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f4f5f7; color: #1c2333; }
@@ -58,6 +58,9 @@
   th:first-child, td:first-child { text-align: left; }
   .wa { display: block; text-align: center; background: #22a95c; color: #fff; font-weight: 700; font-size: 16px; padding: 14px; border-radius: 12px; text-decoration: none; margin-top: 18px; }
   .note { font-size: 12.5px; color: #5a6a82; margin-top: 10px; line-height: 1.6; }
+  .leasing { display: flex; gap: 8px; margin-top: 18px; }
+  .leasing button { flex: 1; border: 1.5px solid #0d2b52; color: #0d2b52; background: #fff; padding: 11px 8px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .leasing button.on { background: #0d2b52; color: #fff; }
 </style>
 </head>
 <body>
@@ -74,7 +77,7 @@
 <footer>
   Abadi Motor · Subang Kota<br>
   WhatsApp <a href="https://wa.me/6281572752919">0815-7275-2919</a><br>
-  Harga nego di tempat. Simulasi kredit via MUF, persetujuan akhir oleh pihak leasing.
+  Harga nego di tempat. Simulasi kredit via MUF dan Adira Finance, persetujuan akhir oleh pihak leasing.
 </footer>
 <div class="overlay" id="overlay"></div>
 <div class="sheet" id="sheet"></div>
@@ -146,11 +149,17 @@
           return '<tr><td>' + rp(c.dp) + '</td><td>' + c.tenor + ' bulan</td><td>' + rp(c.installment) + '</td></tr>';
         }).join('');
       };
-      creditHtml = '<h3 style="margin-top:18px;font-size:16px">Simulasi Kredit MUF</h3>' +
-        '<table><tr><th>DP</th><th>Tenor</th><th>Angsuran per bulan</th></tr>' + mkRows(cur.credit) + '</table>';
+      var tbl = function(list){
+        return '<table><tr><th>DP</th><th>Tenor</th><th>Angsuran per bulan</th></tr>' + mkRows(list) + '</table>';
+      };
       if (cur.creditAdira && cur.creditAdira.length) {
-        creditHtml += '<h3 style="margin-top:18px;font-size:16px">Simulasi Kredit Adira Finance</h3>' +
-          '<table><tr><th>DP</th><th>Tenor</th><th>Angsuran per bulan</th></tr>' + mkRows(cur.creditAdira) + '</table>';
+        creditHtml = '<div class="leasing">' +
+          '<button id="btnMuf" class="on" onclick="showLeasing(\'muf\')">Simulasi Kredit MUF</button>' +
+          '<button id="btnAdira" onclick="showLeasing(\'adira\')">Simulasi Kredit Adira</button></div>' +
+          '<div id="tblMuf">' + tbl(cur.credit) + '</div>' +
+          '<div id="tblAdira" style="display:none">' + tbl(cur.creditAdira) + '</div>';
+      } else {
+        creditHtml = '<div class="leasing"><button class="on">Simulasi Kredit MUF</button></div>' + tbl(cur.credit);
       }
     }
     var waText = encodeURIComponent('Halo Abadi Motor, saya mau tanya stok ' + cur.name + (cur.plate ? ' plat ' + cur.plate : '') + ' harga ' + rp(cur.price) + '. Masih ada?');
@@ -189,6 +198,12 @@
     for (var k = 0; k < th.length; k++) th[k].classList.toggle('on', k === idx);
   }
   function move(d) { setPhoto(idx + d); }
+  function showLeasing(which) {
+    document.getElementById('tblMuf').style.display = which === 'muf' ? 'block' : 'none';
+    document.getElementById('tblAdira').style.display = which === 'adira' ? 'block' : 'none';
+    document.getElementById('btnMuf').className = which === 'muf' ? 'on' : '';
+    document.getElementById('btnAdira').className = which === 'adira' ? 'on' : '';
+  }
   function closeDetail() {
     document.getElementById('overlay').classList.remove('open');
     document.getElementById('sheet').classList.remove('open');
