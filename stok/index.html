@@ -58,9 +58,11 @@
   th:first-child, td:first-child { text-align: left; }
   .wa { display: block; text-align: center; background: #22a95c; color: #fff; font-weight: 700; font-size: 16px; padding: 14px; border-radius: 12px; text-decoration: none; margin-top: 18px; }
   .note { font-size: 12.5px; color: #5a6a82; margin-top: 10px; line-height: 1.6; }
-  .leasing { display: flex; gap: 8px; margin-top: 18px; }
-  .leasing button { flex: 1; border: 1.5px solid #0d2b52; color: #0d2b52; background: #fff; padding: 11px 8px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .leasing { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+  .leasing button { width: 100%; border: 1.5px solid #0d2b52; color: #0d2b52; background: #fff; padding: 13px 8px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
   .leasing button.on { background: #0d2b52; color: #fff; }
+  .leasing button.adira { border-color: #d9a400; color: #7a5c00; background: #fff8e1; }
+  .leasing button.adira.on { background: #f7c948; color: #3d2e00; }
 </style>
 </head>
 <body>
@@ -81,14 +83,14 @@
 </footer>
 <div class="overlay" id="overlay"></div>
 <div class="sheet" id="sheet"></div>
-<script src="meta.js"></script>
-<script src="data-1.js"></script>
-<script src="data-2.js"></script>
-<script src="data-3.js"></script>
-<script src="data-4.js"></script>
-<script src="data-5.js"></script>
-<script src="data-6.js"></script>
-<script src="data-7.js"></script>
+<script src="meta.js?v=20261216115039"></script>
+<script src="data-1.js?v=20261216115039"></script>
+<script src="data-2.js?v=20261216115039"></script>
+<script src="data-3.js?v=20261216115039"></script>
+<script src="data-4.js?v=20261216115039"></script>
+<script src="data-5.js?v=20261216115039"></script>
+<script src="data-6.js?v=20261216115039"></script>
+<script src="data-7.js?v=20261216115039"></script>
 <script>
   var WA = '6281572752919';
   var unitsAll = [];
@@ -155,7 +157,7 @@
       if (cur.creditAdira && cur.creditAdira.length) {
         creditHtml = '<div class="leasing">' +
           '<button id="btnMuf" class="on" onclick="showLeasing(\'muf\')">Simulasi Kredit MUF</button>' +
-          '<button id="btnAdira" onclick="showLeasing(\'adira\')">Simulasi Kredit Adira</button></div>' +
+          '<button id="btnAdira" class="adira" onclick="showLeasing(\'adira\')">Simulasi Kredit Adira</button></div>' +
           '<div id="tblMuf">' + tbl(cur.credit) + '</div>' +
           '<div id="tblAdira" style="display:none">' + tbl(cur.creditAdira) + '</div>';
       } else {
@@ -202,7 +204,7 @@
     document.getElementById('tblMuf').style.display = which === 'muf' ? 'block' : 'none';
     document.getElementById('tblAdira').style.display = which === 'adira' ? 'block' : 'none';
     document.getElementById('btnMuf').className = which === 'muf' ? 'on' : '';
-    document.getElementById('btnAdira').className = which === 'adira' ? 'on' : '';
+    document.getElementById('btnAdira').className = which === 'adira' ? 'adira on' : 'adira';
   }
   function closeDetail() {
     document.getElementById('overlay').classList.remove('open');
