@@ -90,7 +90,7 @@
 <div class="overlay" id="overlay"></div>
 <div class="sheet" id="sheet"></div>
 <script>document.write('<script src="meta.js?v=' + Date.now() + '"><\/script>');</script>
-<script>(function(){var v=(window.STOK_META||{}).ver||Date.now();for(var i=1;i<=5;i++){document.write('<script src="data-' + i + '.js?v=' + v + '"><\/script>');}})();</script>
+<script>(function(){var v=(window.STOK_META||{}).ver||Date.now();for(var i=1;i<=6;i++){document.write('<script src="data-' + i + '.js?v=' + v + '"><\/script>');}})();</script>
 <script>
   var WA = '6281572752919';
   var unitsAll = [];
@@ -129,7 +129,7 @@
       var card = document.createElement('div');
       card.className = 'card';
       var badge = u.status !== 'tersedia' ? '<span class="badge laku">Terjual</span>'
-        : (u.cashOnly ? '<span class="badge cash">Cash saja</span>' : '<span class="badge kredit">Bisa kredit</span>');
+        : (u.cashOnly ? '<span class="badge cash">Cash saja</span>' : ((u.credit && u.credit.length) ? '<span class="badge kredit">Bisa kredit</span>' : '<span class="badge cash">Harga cash</span>'));
       card.innerHTML = (u.photos && u.photos.length ? '<img loading="lazy" src="' + u.photos[0] + '" alt="' + u.name + '">' : '<div class="nophoto">Foto menyusul</div>') +
         '<div class="body"><h3>' + u.name + '</h3><div class="meta">' + metaLine(u) + '</div>' +
         '<div class="price">' + rp(u.price) + ' nego</div>' + badge + '</div>';
@@ -145,6 +145,8 @@
     var creditHtml = '';
     if (cur.cashOnly) {
       creditHtml = '<p class="note">Unit ini dijual cash saja, tidak bisa kredit.</p>';
+    } else if (!cur.credit || !cur.credit.length) {
+      creditHtml = '<p class="note">Harga cash ' + rp(cur.price) + ' nego. Simulasi kredit belum ditampilkan.</p>';
     } else {
       var mkRows = function(list){
         return list.map(function(c){
