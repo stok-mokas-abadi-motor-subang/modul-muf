@@ -1,1 +1,1 @@
-window.STOK_META={"updated": "29 Desember 2026", "ver": "20261229104125"};
+window.STOK_META={"updated": "2 Januari 2027", "ver": "20270102055007"};
